@@ -13,9 +13,10 @@ import OnboardingLimitModal from './components/OnboardingLimitModal';
 import MiscSpendAlertModal from './components/MiscSpendAlertModal';
 import BudgetLimitModal from './components/BudgetLimitModal';
 import EmptyStateDropZone from './components/EmptyStateDropZone';
+import CashNotepad from './components/CashNotepad';
 import ErrorBoundary from './components/ErrorBoundary';
 import { api, authStorage } from './services/api';
-import { GraduationCap, CheckCircle2, X, UploadCloud, Upload } from 'lucide-react';
+import { GraduationCap, CheckCircle2, X, LayoutDashboard, NotebookPen } from 'lucide-react';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(() => authStorage.getUser());
@@ -62,6 +63,7 @@ export default function App() {
   });
 
   const [loading, setLoading] = useState(false);
+  const [activeDashboardTab, setActiveDashboardTab] = useState('overview');
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [isSandboxOpen, setIsSandboxOpen] = useState(false);
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
@@ -73,7 +75,24 @@ export default function App() {
     isOpen: false,
     limit: 2000,
     totalSpend: 0,
+    csvSpend: null,
+    cashSpend: null,
   });
+
+  // Weekly Cash Notepad state (scoped per user ID in `variance_cash_${user.id}`)
+  const [cashSummary, setCashSummary] = useState(() => ({
+    entries: [],
+    totalCashSpend: 0,
+    dailyTotals: {},
+    dailyCounts: {},
+  }));
+  const [combinedMiscStatus, setCombinedMiscStatus] = useState(() => ({
+    csvMiscSpend: 0,
+    cashSpend: 0,
+    combinedMiscSpend: 0,
+    limit: 2000,
+    isExceeded: false,
+  }));
 
   // Analytics states (strictly 0 and [] on initial render - Hard Delete of all Mock Data)
   const [metrics, setMetrics] = useState({
@@ -137,16 +156,42 @@ export default function App() {
     setPage(1);
     setVarianceOnly(false);
     setSelectedCategory(null);
+    setCashSummary({
+      entries: [],
+      totalCashSpend: 0,
+      dailyTotals: {},
+      dailyCounts: {},
+    });
+    setCombinedMiscStatus({
+      csvMiscSpend: 0,
+      cashSpend: 0,
+      combinedMiscSpend: 0,
+      limit: 2000,
+      isExceeded: false,
+    });
   }, []);
 
+  // Load user-scoped cash entries & combined limit status
+  const syncCashAndLimitState = useCallback((targetUser = currentUser) => {
+    if (!targetUser?.id && !targetUser?.email) return;
+    const summary = api.getCashSummary(targetUser);
+    const status = api.getCombinedMiscStatus(targetUser);
+    setCashSummary(summary);
+    setCombinedMiscStatus(status);
+  }, [currentUser]);
+
   // Clear State on Auth Change: Whenever currentUser changes or logs out,
-  // immediately reset all transaction arrays to [] and all metric totals to 0.
+  // immediately reset React state first, then hydrate ONLY the active user's scoped data.
   useEffect(() => {
     resetDashboardState();
     if (currentUser?.id || currentUser?.email) {
       setMiscLimit(api.getMiscSpendLimit(currentUser));
+      syncCashAndLimitState(currentUser);
+      if (viewMode === 'dashboard') {
+        loadDashboardData(1, false, null);
+      }
     }
-  }, [currentUser?.id, currentUser?.email, resetDashboardState]);
+  }, [currentUser?.id, currentUser?.email, viewMode, resetDashboardState, syncCashAndLimitState]);
 
   // Check auth status on load
   useEffect(() => {
@@ -228,15 +273,18 @@ export default function App() {
     setVarianceOnly(false);
     setSelectedCategory(null);
 
-    // 2. Immediately reload full dashboard state
+    // 2. Immediately reload full dashboard state & combined misc status
     await loadDashboardData(1, false, null);
+    syncCashAndLimitState(currentUser);
 
-    // 3. Check if miscellaneous / micro-anomaly spending exceeds user's defined limit
+    // 3. Check if combined (CSV misc/anomaly + offline cash) spending exceeds user's defined limit
     if (summary?.misc_limit_exceeded) {
       setMiscAlertData({
         isOpen: true,
         limit: summary.misc_spend_limit || miscLimit,
         totalSpend: summary.misc_spend_total || 0,
+        csvSpend: summary.csv_misc_spend_total ?? null,
+        cashSpend: summary.cash_spend_total ?? null,
       });
     }
 
@@ -248,7 +296,39 @@ export default function App() {
       description: `${inserted} transactions processed & synchronized into ledger (${anomalies} micro-drain anomalies flagged).`,
     });
     setTimeout(() => setToastMessage(null), 5000);
-  }, [loadDashboardData, miscLimit]);
+  }, [loadDashboardData, miscLimit, currentUser, syncCashAndLimitState]);
+
+  // Weekly Cash Notepad: Add Entry & check combined online + cash spend limit
+  const handleAddCashEntry = useCallback((entryPayload) => {
+    try {
+      const { summary, limitStatus } = api.addCashEntry(entryPayload, currentUser);
+      setCashSummary(summary);
+      setCombinedMiscStatus(limitStatus);
+
+      if (limitStatus?.isExceeded) {
+        setMiscAlertData({
+          isOpen: true,
+          limit: limitStatus.limit,
+          totalSpend: limitStatus.combinedMiscSpend,
+          csvSpend: limitStatus.csvMiscSpend,
+          cashSpend: limitStatus.cashSpend,
+        });
+      }
+    } catch (err) {
+      console.error('Failed to add cash entry:', err);
+    }
+  }, [currentUser]);
+
+  // Weekly Cash Notepad: Delete Entry & recompute combined limit status
+  const handleDeleteCashEntry = useCallback((entryId) => {
+    try {
+      const { summary, limitStatus } = api.deleteCashEntry(entryId, currentUser);
+      setCashSummary(summary);
+      setCombinedMiscStatus(limitStatus);
+    } catch (err) {
+      console.error('Failed to delete cash entry:', err);
+    }
+  }, [currentUser]);
 
   const handleCloseUploadModal = useCallback(() => {
     setIsUploadOpen(false);
@@ -272,11 +352,13 @@ export default function App() {
     setViewMode('dashboard');
   };
 
-  // Logout Wipe: Explicitly clears localStorage, removes app keys, resets all React state,
-  // and redirects cleanly to authentication screen
+  // Preserve User Data on Logout:
+  // ONLY clears the active session token (`current_session`) and resets React state.
+  // Does NOT call localStorage.clear(), preserving registered accounts, limits, CSVs, and cash notes.
   const handleLogout = () => {
     resetDashboardState();
     setCurrentUser(null);
+    setActiveDashboardTab('overview');
     setToastMessage(null);
     setIsUploadOpen(false);
     setIsSandboxOpen(false);
@@ -285,17 +367,12 @@ export default function App() {
       isOpen: false,
       limit: 2000,
       totalSpend: 0,
+      csvSpend: null,
+      cashSpend: null,
     });
     setMiscLimit(2000);
 
-    api.logout(currentUser);
-
-    try {
-      localStorage.clear();
-      sessionStorage.clear();
-    } catch (err) {
-      console.warn('[Variance Tracker] Failed to clear storage on logout:', err);
-    }
+    api.logout();
 
     setViewMode('auth');
   };
@@ -395,8 +472,96 @@ export default function App() {
       {/* Main Content Area */}
       <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 transform-gpu">
         
-        {/* Standout Animated Centerpiece Empty State */}
-        {!hasData ? (
+        {/* Executive Dashboard Section Tabs (Accessible before or alongside CSV uploads) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="inline-flex p-1.5 rounded-2xl bg-white/85 dark:bg-[#0D121D]/85 backdrop-blur-xl border border-slate-200 dark:border-white/10 shadow-sm self-start">
+            <button
+              type="button"
+              onClick={() => setActiveDashboardTab('overview')}
+              className={`relative px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors duration-200 cursor-pointer ${
+                activeDashboardTab === 'overview'
+                  ? 'text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              {activeDashboardTab === 'overview' && (
+                <motion.div
+                  layoutId="dashboard-main-tab"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-gradient-to-r from-indigo-500 via-sky-500 to-violet-600 shadow-[0_0_15px_rgba(99,102,241,0.35)] border border-white/20"
+                />
+              )}
+              <LayoutDashboard className="w-3.5 h-3.5 relative z-10" />
+              <span className="relative z-10">CSV Analytics &amp; Ledger</span>
+              {hasData && (
+                <span
+                  className={`relative z-10 px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                    activeDashboardTab === 'overview'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-slate-200 dark:bg-white/[0.08] text-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  {totalTransactions}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveDashboardTab('cash')}
+              className={`relative px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors duration-200 cursor-pointer ${
+                activeDashboardTab === 'cash'
+                  ? 'text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              {activeDashboardTab === 'cash' && (
+                <motion.div
+                  layoutId="dashboard-main-tab"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-gradient-to-r from-indigo-500 via-sky-500 to-violet-600 shadow-[0_0_15px_rgba(99,102,241,0.35)] border border-white/20"
+                />
+              )}
+              <NotebookPen className="w-3.5 h-3.5 relative z-10" />
+              <span className="relative z-10">Cash Notepad</span>
+              <span
+                className={`relative z-10 px-2 py-0.2 rounded-full text-[10px] font-mono ${
+                  activeDashboardTab === 'cash'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/20'
+                }`}
+              >
+                ₹{Number(cashSummary?.totalCashSpend || 0).toFixed(0)}
+              </span>
+            </button>
+          </div>
+
+          {/* Combined Misc Budget Telemetry Pill */}
+          <div
+            className={`px-3.5 py-2 rounded-xl border text-[11px] font-mono flex items-center gap-2 backdrop-blur-md self-start sm:self-auto ${
+              combinedMiscStatus?.isExceeded
+                ? 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-300'
+                : 'bg-white/80 dark:bg-[#0D121D]/80 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            <span className="uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-400">
+              Combined Misc:
+            </span>
+            <span className="font-bold">
+              ₹{Number(combinedMiscStatus?.combinedMiscSpend || 0).toFixed(0)} / ₹{Number(miscLimit || 2000).toLocaleString('en-IN')}
+            </span>
+          </div>
+        </div>
+
+        {/* Active View Area: Weekly Cash Notepad OR CSV Overview & Analytics */}
+        {activeDashboardTab === 'cash' ? (
+          <CashNotepad
+            cashSummary={cashSummary}
+            combinedStatus={combinedMiscStatus}
+            onAddEntry={handleAddCashEntry}
+            onDeleteEntry={handleDeleteCashEntry}
+          />
+        ) : !hasData ? (
           <EmptyStateDropZone
             onOpenUpload={() => setIsUploadOpen(true)}
             onUploadSuccess={handleUploadSuccess}
@@ -501,6 +666,8 @@ export default function App() {
         onClose={() => setMiscAlertData((prev) => ({ ...prev, isOpen: false }))}
         limit={miscAlertData.limit}
         totalSpend={miscAlertData.totalSpend}
+        csvSpend={miscAlertData.csvSpend}
+        cashSpend={miscAlertData.cashSpend}
       />
 
       {/* Budget Limit Configuration Modal */}
@@ -512,6 +679,17 @@ export default function App() {
         onLimitSaved={(newLimit) => {
           setMiscLimit(newLimit);
           loadDashboardData();
+          syncCashAndLimitState(currentUser);
+          const status = api.getCombinedMiscStatus(currentUser);
+          if (status?.isExceeded) {
+            setMiscAlertData({
+              isOpen: true,
+              limit: status.limit,
+              totalSpend: status.combinedMiscSpend,
+              csvSpend: status.csvMiscSpend,
+              cashSpend: status.cashSpend,
+            });
+          }
         }}
       />
 

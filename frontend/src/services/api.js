@@ -4,8 +4,8 @@
  * Micro-Expenditure & Anomaly Detection System (MCA Minor Project)
  *
  * All external HTTP/Fetch/Axios calls to FastAPI backend have been completely removed.
- * Ingestion, string normalization, and micro-spend anomaly detection execute entirely
- * in the browser using PapaParse and local persistence.
+ * Ingestion, string normalization, micro-spend anomaly detection, weekly cash tracking,
+ * and persistent user authentication execute entirely in the browser.
  */
 
 import {
@@ -19,101 +19,72 @@ import {
   getMiscSpendLimit,
   setMiscSpendLimit,
   hasSavedMiscSpendLimit,
-  clearStoredTransactions,
-  clearAllAppStorage,
+  getCashSummary,
+  addCashEntry,
+  deleteCashEntry,
+  getCombinedMiscStatus,
   DEFAULT_CATEGORIES,
-  CLIENT_USER_KEY,
-  CLIENT_TOKEN_KEY,
 } from './varianceEngine';
 
+import {
+  registerUser,
+  authenticateUser,
+  sessionStore,
+  ensureDemoAccountExists,
+} from './authStore';
+
 export const authStorage = {
-  getToken: () => localStorage.getItem(CLIENT_TOKEN_KEY),
-  setToken: (token) => localStorage.setItem(CLIENT_TOKEN_KEY, token),
+  getToken: () => sessionStore.getSession()?.token || null,
+  setToken: (token) => {
+    const existing = sessionStore.getSession();
+    sessionStore.setSession(existing?.user || null, token);
+  },
   removeToken: () => {
-    localStorage.removeItem(CLIENT_TOKEN_KEY);
-    localStorage.removeItem(CLIENT_USER_KEY);
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('auth_state_change', { detail: null }));
-    }
+    sessionStore.clearSession();
   },
-  getUser: () => {
-    try {
-      const u = localStorage.getItem(CLIENT_USER_KEY);
-      return u ? JSON.parse(u) : null;
-    } catch {
-      return null;
-    }
-  },
+  getUser: () => sessionStore.getSession()?.user || null,
   setUser: (user) => {
-    localStorage.setItem(CLIENT_USER_KEY, JSON.stringify(user));
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('auth_state_change', { detail: user }));
-    }
+    const existing = sessionStore.getSession();
+    sessionStore.setSession(user, existing?.token);
   },
 };
 
 /**
  * 100% Client-Side API Service Interface.
  * All methods return Promises matching the original async API contracts.
- * Fully supports user-scoped persistence to prevent any state leakage between sessions.
+ * Fully supports user-scoped persistence and persistent SHA-256 auth accounts.
  */
 export const api = {
-  // Authentication (Client-side authenticated session)
+  // Authentication backed by persistent in-browser database (`variance_users_db`)
   async login(email, password) {
-    const rawEmail = (email || '').trim().toLowerCase();
-    const fallbackUsername = rawEmail.includes('@') ? rawEmail.split('@')[0] : (rawEmail || 'User');
-    const safeId = rawEmail ? rawEmail.replace(/[^a-zA-Z0-9_-]/g, '_') : 'user_' + Date.now();
-    const userId = `usr_${safeId}`;
-    const verifiedUser = {
-      id: userId,
-      email: rawEmail || 'user@example.com',
-      displayName: fallbackUsername,
-      name: fallbackUsername,
-      full_name: fallbackUsername,
-      created_at: new Date().toISOString(),
-    };
-    const token = 'vt-client-jwt-' + Date.now();
-    authStorage.setToken(token);
-    authStorage.setUser(verifiedUser);
-    return {
-      access_token: token,
-      token_type: 'bearer',
-      user: verifiedUser,
-    };
+    return await authenticateUser({ email, password });
   },
 
   async signup(email, password, fullName) {
-    const rawEmail = (email || '').trim().toLowerCase();
-    const emailFallback = rawEmail.includes('@') ? rawEmail.split('@')[0] : 'User';
-    const chosenName = (fullName && fullName.trim()) ? fullName.trim() : emailFallback;
-    const safeId = rawEmail ? rawEmail.replace(/[^a-zA-Z0-9_-]/g, '_') : 'user_' + Date.now();
-    const userId = `usr_${safeId}`;
-    const newUser = {
-      id: userId,
-      email: rawEmail || 'user@example.com',
-      displayName: chosenName,
-      name: chosenName,
-      full_name: chosenName,
-      created_at: new Date().toISOString(),
-    };
-    const token = 'vt-client-jwt-' + Date.now();
-    authStorage.setToken(token);
-    authStorage.setUser(newUser);
-    return newUser;
+    const res = await registerUser({
+      name: fullName,
+      email,
+      password,
+    });
+    return res.user;
+  },
+
+  async seedDemoAccount(email, password, name) {
+    return await ensureDemoAccountExists(email, password, name);
   },
 
   async getMe() {
-    const user = authStorage.getUser();
-    if (user) return user;
-    return null;
+    const session = sessionStore.getSession();
+    return session?.user || null;
   },
 
-  logout(user = null) {
-    authStorage.removeToken();
-    if (user) {
-      clearStoredTransactions(user);
-    }
-    clearAllAppStorage();
+  /**
+   * Logout ONLY clears the active session (`current_session`).
+   * Preserves registered users (`variance_users_db`), limits (`variance_limit_*`),
+   * CSV ledgers (`variance_data_*`), and cash notes (`variance_cash_*`) for future logins.
+   */
+  logout() {
+    sessionStore.clearSession();
   },
 
   // Miscellaneous Spend Limit (Scoped per user ID in localStorage)
@@ -127,6 +98,23 @@ export const api = {
 
   setMiscSpendLimit(limit, user = null) {
     return setMiscSpendLimit(limit, user);
+  },
+
+  // Weekly Cash Notepad (Offline Miscellaneous Tracker scoped to `variance_cash_${user.id}`)
+  getCashSummary(user = null) {
+    return getCashSummary(user);
+  },
+
+  addCashEntry(payload, user = null) {
+    return addCashEntry(payload, user);
+  },
+
+  deleteCashEntry(entryId, user = null) {
+    return deleteCashEntry(entryId, user);
+  },
+
+  getCombinedMiscStatus(user = null) {
+    return getCombinedMiscStatus(user);
   },
 
   // Top-Level KPI Summary (Scoped to user)

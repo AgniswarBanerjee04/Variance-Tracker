@@ -40,9 +40,12 @@ function AuthPageBase({ onAuthSuccess, onBypass }) {
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  const handleQuickFillDemo = () => {
-    setEmail('user@example.com');
-    setPassword('UserPass@2026');
+  const handleQuickFillDemo = async () => {
+    const demoEmail = 'user@example.com';
+    const demoPass = 'UserPass@2026';
+    await api.seedDemoAccount(demoEmail, demoPass, 'Demo Scholar');
+    setEmail(demoEmail);
+    setPassword(demoPass);
     setError('');
   };
 

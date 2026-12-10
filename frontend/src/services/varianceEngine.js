@@ -42,6 +42,13 @@ export function resolveCurrentUserId(user = null) {
     return String(user.email).trim().toLowerCase().replace(/[^a-zA-Z0-9_-]/g, '_');
   }
   try {
+    const sessionRaw = localStorage.getItem('current_session');
+    if (sessionRaw) {
+      const sessionParsed = JSON.parse(sessionRaw);
+      const u = sessionParsed?.user;
+      if (u?.id) return String(u.id).trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      if (u?.email) return String(u.email).trim().toLowerCase().replace(/[^a-zA-Z0-9_-]/g, '_');
+    }
     const raw = localStorage.getItem(CLIENT_USER_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
@@ -54,7 +61,7 @@ export function resolveCurrentUserId(user = null) {
 
 /**
  * User-scoped storage keys enforcing complete tenant data isolation.
- * Keys: `variance_data_${user.id}` and `variance_limit_${user.id}`
+ * Keys: `variance_data_${user.id}`, `variance_limit_${user.id}`, and `variance_cash_${user.id}`
  */
 export function getUserTransactionsKey(user = null) {
   const uid = resolveCurrentUserId(user);
@@ -64,6 +71,154 @@ export function getUserTransactionsKey(user = null) {
 export function getUserMiscLimitKey(user = null) {
   const uid = resolveCurrentUserId(user);
   return `variance_limit_${uid}`;
+}
+
+export function getUserCashKey(user = null) {
+  const uid = resolveCurrentUserId(user);
+  return `variance_cash_${uid}`;
+}
+
+export const DAYS_OF_WEEK = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+/**
+ * Retrieves weekly cash entries scoped to the active user ID (`variance_cash_${user.id}`).
+ */
+export function getStoredCashEntries(user = null) {
+  try {
+    const key = getUserCashKey(user);
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveStoredCashEntries(entries, user = null) {
+  try {
+    const key = getUserCashKey(user);
+    localStorage.setItem(key, JSON.stringify(Array.isArray(entries) ? entries : []));
+  } catch (err) {
+    console.warn('[Variance Tracker] Failed to save cash entries:', err);
+  }
+}
+
+/**
+ * Computes daily subtotals, daily entry counts, and weekly total cash spend.
+ */
+export function getCashSummary(user = null) {
+  const entries = getStoredCashEntries(user);
+  const dailyTotals = {};
+  const dailyCounts = {};
+
+  for (const day of DAYS_OF_WEEK) {
+    dailyTotals[day] = 0;
+    dailyCounts[day] = 0;
+  }
+
+  let totalCashSpend = 0;
+  for (const entry of entries) {
+    const amt = Number(entry?.amount) || 0;
+    const day = DAYS_OF_WEEK.includes(entry?.day) ? entry.day : 'Monday';
+    dailyTotals[day] = roundTwoDecimals(dailyTotals[day] + amt);
+    dailyCounts[day] += 1;
+    totalCashSpend += amt;
+  }
+
+  return {
+    entries,
+    totalCashSpend: roundTwoDecimals(totalCashSpend),
+    dailyTotals,
+    dailyCounts,
+  };
+}
+
+/**
+ * Computes combined Online CSV Miscellaneous/Micro-Anomaly Spend + Offline Cash Spend
+ * against the user's configured monthly miscellaneous spend limit.
+ */
+export function getCombinedMiscStatus(user = null) {
+  const txs = getStoredTransactions(user);
+  let csvMiscSpend = 0;
+  for (const tx of txs) {
+    const isMisc = tx.category_id === 6 || tx.category?.name === 'Miscellaneous';
+    const isAnomaly = Boolean(tx.variance_flag);
+    if (isMisc || isAnomaly) {
+      csvMiscSpend += Number(tx.amount || 0);
+    }
+  }
+  csvMiscSpend = roundTwoDecimals(csvMiscSpend);
+
+  const cashSummary = getCashSummary(user);
+  const cashSpend = cashSummary.totalCashSpend;
+  const combinedMiscSpend = roundTwoDecimals(csvMiscSpend + cashSpend);
+  const limit = getMiscSpendLimit(user);
+
+  return {
+    csvMiscSpend,
+    cashSpend,
+    combinedMiscSpend,
+    limit,
+    isExceeded: combinedMiscSpend > limit,
+  };
+}
+
+/**
+ * Adds a new offline cash entry for the specified day of week and evaluates the combined budget limit.
+ */
+export function addCashEntry({ day, where, amount, note = '' }, user = null) {
+  const validDay = DAYS_OF_WEEK.includes(day) ? day : 'Monday';
+  const trimmedWhere = String(where || '').trim();
+  const parsedAmount = roundTwoDecimals(Math.abs(parseFloat(amount)));
+
+  if (!trimmedWhere) {
+    throw new Error('Please specify where you spent the cash.');
+  }
+  if (isNaN(parsedAmount) || parsedAmount <= 0) {
+    throw new Error('Please enter a valid positive amount in ₹.');
+  }
+
+  const newEntry = {
+    id: `cash-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    day: validDay,
+    where: trimmedWhere,
+    amount: parsedAmount,
+    note: String(note || '').trim(),
+    createdAt: new Date().toISOString(),
+  };
+
+  const existing = getStoredCashEntries(user);
+  const updated = [newEntry, ...existing];
+  saveStoredCashEntries(updated, user);
+
+  return {
+    entry: newEntry,
+    summary: getCashSummary(user),
+    limitStatus: getCombinedMiscStatus(user),
+  };
+}
+
+/**
+ * Deletes an offline cash entry by ID for the active user.
+ */
+export function deleteCashEntry(entryId, user = null) {
+  const existing = getStoredCashEntries(user);
+  const updated = existing.filter((item) => item.id !== entryId);
+  saveStoredCashEntries(updated, user);
+
+  return {
+    summary: getCashSummary(user),
+    limitStatus: getCombinedMiscStatus(user),
+  };
 }
 
 export function hasSavedMiscSpendLimit(user = null) {
@@ -548,18 +703,20 @@ export async function parseBatchCSVStatements(filesArray, user = null) {
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
 
-  // Step 6: Calculate sum of miscellaneous / micro-anomaly spending & check user budget limit
+  // Step 6: Calculate combined Online CSV Misc/Anomaly + Offline Cash Spend & check user budget limit
   const currentMiscLimit = getMiscSpendLimit(user);
-  let cumulativeMiscSpend = 0.0;
+  let csvMiscSpend = 0.0;
   for (const tx of mergedDataset) {
     const isMisc = tx.category_id === 6 || tx.category?.name === 'Miscellaneous';
     const isAnomaly = Boolean(tx.variance_flag);
     if (isMisc || isAnomaly) {
-      cumulativeMiscSpend += Number(tx.amount || 0);
+      csvMiscSpend += Number(tx.amount || 0);
     }
   }
-  cumulativeMiscSpend = roundTwoDecimals(cumulativeMiscSpend);
-  const isMiscLimitExceeded = cumulativeMiscSpend > currentMiscLimit;
+  csvMiscSpend = roundTwoDecimals(csvMiscSpend);
+  const cashSpendTotal = getCashSummary(user).totalCashSpend;
+  const combinedMiscSpend = roundTwoDecimals(csvMiscSpend + cashSpendTotal);
+  const isMiscLimitExceeded = combinedMiscSpend > currentMiscLimit;
 
   return {
     total_files_processed: filesArray.length,
@@ -576,8 +733,10 @@ export async function parseBatchCSVStatements(filesArray, user = null) {
     anomalies_detected: anomalies,
     normal_spends: inserted - anomalies,
     total_expenditure_parsed: roundTwoDecimals(totalSpend),
-    // Miscellaneous spend limit metrics
-    misc_spend_total: cumulativeMiscSpend,
+    // Miscellaneous spend limit metrics (Combined Online CSV + Offline Cash)
+    misc_spend_total: combinedMiscSpend,
+    csv_misc_spend_total: csvMiscSpend,
+    cash_spend_total: cashSpendTotal,
     misc_spend_limit: currentMiscLimit,
     misc_limit_exceeded: isMiscLimitExceeded,
   };
