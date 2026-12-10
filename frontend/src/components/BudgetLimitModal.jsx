@@ -1,13 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { SlidersHorizontal, X, Check, IndianRupee, ShieldAlert } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { SlidersHorizontal, X, Check } from 'lucide-react';
 import { api } from '../services/api';
 
-/**
- * Budget Limit Configuration Modal.
- * Allows user to define numerical maximum spend limit for miscellaneous / micro-anomaly items.
- * Persists value into localStorage across sessions.
- */
 export default function BudgetLimitModal({
   isOpen,
   onClose,
@@ -43,51 +38,48 @@ export default function BudgetLimitModal({
     }
     setTimeout(() => {
       onClose();
-    }, 400);
+    }, 350);
   };
 
   const PRESETS = [1000, 2000, 3000, 5000, 10000];
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#07090E]/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 12 }}
+        initial={{ opacity: 0, scale: 0.96, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 12 }}
-        transition={{ duration: 0.25, ease: [0.25, 1, 0.5, 1] }}
-        className="w-full max-w-md rounded-2xl sm:rounded-3xl p-6 sm:p-7 obsidian-card border border-white/[0.08] relative overflow-hidden"
+        exit={{ opacity: 0, scale: 0.96, y: 10 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-md p-6 sm:p-7 obsidian-card relative overflow-hidden"
       >
-        {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] transition-colors duration-200 cursor-pointer"
+          className="absolute top-5 right-5 p-1.5 rounded-lg text-[#64676E] dark:text-[#8E929B] hover:text-[#16181D] dark:hover:text-[#F4F3EF] transition-colors cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5" strokeWidth={1.5} />
         </button>
 
-        {/* Modal Header */}
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 shrink-0">
-            <SlidersHorizontal className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-lg bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 border border-[#9E7B3B]/25 dark:border-[#C9A86A]/25 flex items-center justify-center text-[#9E7B3B] dark:text-[#C9A86A] shrink-0">
+            <SlidersHorizontal className="w-4 h-4" strokeWidth={1.5} />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-50 tracking-tight">
-              Set Miscellaneous Spend Limit
+            <h3 className="font-editorial text-lg font-semibold text-[#16181D] dark:text-[#F4F3EF] tracking-tight">
+              Monthly Spending Guardrail
             </h3>
-            <p className="text-xs text-slate-400 font-medium mt-0.5">
-              Defines the threshold where spending alerts trigger during statement ingestion.
+            <p className="text-xs text-[#64676E] dark:text-[#8E929B] mt-0.5">
+              Sets the threshold across combined CSV anomalies &amp; cash entries.
             </p>
           </div>
         </div>
 
         <form onSubmit={handleSave} className="space-y-4">
-          {/* Numerical Input */}
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
+            <label className="block text-[10px] font-mono font-medium text-[#64676E] dark:text-[#8E929B] mb-1.5 uppercase tracking-wider">
               Maximum Monthly Limit (₹)
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-mono">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64676E] dark:text-[#8E929B] text-sm font-mono">
                 ₹
               </span>
               <input
@@ -99,18 +91,17 @@ export default function BudgetLimitModal({
                   setLimitInput(e.target.value);
                   setError(null);
                 }}
-                className="w-full pl-8 pr-4 py-2.5 rounded-xl bg-[#0D121D]/90 border border-white/[0.1] text-slate-100 font-mono text-sm focus:outline-none focus:border-sky-500/70 transition-colors"
+                className="w-full pl-8 pr-4 py-2.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/[0.1] text-[#16181D] dark:text-[#F4F3EF] font-mono tabular-nums text-sm focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors"
                 placeholder="2000"
                 autoFocus
               />
             </div>
-            {error && <p className="text-xs text-rose-400 mt-1 font-medium">{error}</p>}
+            {error && <p className="text-xs text-[#B84A52] dark:text-[#D1666E] mt-1">{error}</p>}
           </div>
 
-          {/* Quick Presets */}
           <div>
-            <span className="block text-[11px] font-medium text-slate-400 mb-1.5">
-              Quick Threshold Presets:
+            <span className="block text-[11px] text-[#64676E] dark:text-[#8E929B] mb-1.5">
+              Quick Presets:
             </span>
             <div className="flex items-center gap-1.5 flex-wrap">
               {PRESETS.map((p) => (
@@ -118,10 +109,10 @@ export default function BudgetLimitModal({
                   key={p}
                   type="button"
                   onClick={() => setLimitInput(String(p))}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-mono font-medium border transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md text-xs font-mono tabular-nums border transition-colors cursor-pointer ${
                     Number(limitInput) === p
-                      ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
-                      : 'bg-white/[0.03] text-slate-300 border-white/[0.08] hover:border-white/[0.18]'
+                      ? 'border-[#9E7B3B] dark:border-[#C9A86A] bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 text-[#9E7B3B] dark:text-[#C9A86A] font-semibold'
+                      : 'border-[#16181D]/[0.1] dark:border-white/[0.08] text-[#64676E] dark:text-[#8E929B] hover:border-[#16181D]/20 dark:hover:border-white/20'
                   }`}
                 >
                   ₹{p.toLocaleString('en-IN')}
@@ -130,30 +121,25 @@ export default function BudgetLimitModal({
             </div>
           </div>
 
-          <p className="text-[11px] text-slate-400 leading-relaxed bg-white/[0.02] p-2.5 rounded-xl border border-white/[0.05]">
-            Persisted in local storage across browser sessions. If total spending in non-essential and miscellaneous categories exceeds this value upon CSV upload, an alert modal is triggered.
-          </p>
-
-          {/* Action Buttons */}
           <div className="pt-2 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium rounded-xl text-slate-400 hover:text-white transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-medium rounded-lg text-[#64676E] dark:text-[#8E929B] hover:text-[#16181D] dark:hover:text-[#F4F3EF] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-bold rounded-xl text-white bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 border border-sky-400/30 shadow-md shadow-sky-500/20 transition-all flex items-center gap-1.5 cursor-pointer transform-gpu active:scale-95"
+              className="px-5 py-2 text-xs font-semibold rounded-lg text-white dark:text-[#0A0B0D] bg-[#9E7B3B] hover:bg-[#8A6A30] dark:bg-[#C9A86A] dark:hover:bg-[#D6B87E] transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               {savedSuccess ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-white" />
-                  <span>Saved!</span>
+                  <Check className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <span>Saved</span>
                 </>
               ) : (
-                <span>Save Limit</span>
+                <span>Save Guardrail</span>
               )}
             </button>
           </div>
@@ -162,4 +148,3 @@ export default function BudgetLimitModal({
     </div>
   );
 }
-

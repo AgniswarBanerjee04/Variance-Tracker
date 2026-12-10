@@ -37,73 +37,68 @@ export default class ErrorBoundary extends React.Component {
       const componentStack = this.state.errorInfo?.componentStack || '';
 
       return (
-        <div className="min-h-screen bg-[#07090E] text-slate-100 flex items-center justify-center p-6 relative overflow-hidden font-sans">
-          
-          {/* Fixed Ambient Obsidian Radial Glow Overlay */}
-          <div className="obsidian-radial-glow" />
+        <div className="min-h-screen bg-[#F8F7F4] dark:bg-[#0A0B0D] text-[#16181D] dark:text-[#F4F3EF] flex items-center justify-center p-6 relative overflow-hidden font-sans">
+          <div className="wealth-ambient-vignette" />
 
-          <div className="w-full max-w-xl bg-[#0D121D]/90 backdrop-blur-md border border-rose-500/30 rounded-3xl p-8 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.5),inset_0_1px_0_0_rgba(255,255,255,0.08)] relative z-10 transform-gpu will-change-transform">
+          <div className="w-full max-w-xl wealth-card border-[#B84A52]/30 p-8 relative z-10">
             
             <div className="flex items-center gap-3.5 mb-5">
-              <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 shadow-[0_0_15px_-3px_rgba(244,63,94,0.3)]">
-                <AlertOctagon className="w-6 h-6" />
+              <div className="p-3 rounded-lg bg-[#B84A52]/10 border border-[#B84A52]/25 text-[#B84A52] dark:text-[#D1666E]">
+                <AlertOctagon className="w-5 h-5" strokeWidth={1.5} />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-50 tracking-tight flex items-center gap-2">
+                <h2 className="font-editorial text-lg font-semibold text-[#16181D] dark:text-[#F4F3EF] tracking-tight flex items-center gap-2">
                   Application Render Boundary
-                  <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/25">
+                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#B84A52]/15 text-[#B84A52] dark:text-[#D1666E] border border-[#B84A52]/25">
                     Caught
                   </span>
                 </h2>
-                <p className="text-xs text-slate-400 font-medium mt-0.5">
-                  The dashboard caught an unexpected render error and prevented a blank screen crash.
+                <p className="text-xs text-[#64676E] dark:text-[#8E929B] mt-0.5">
+                  The workspace caught a render exception and prevented an ungraceful crash.
                 </p>
               </div>
             </div>
 
-            {/* Error Message Box */}
-            <div className="p-4 rounded-xl bg-[#07090E]/90 border border-rose-500/20 font-mono text-xs text-rose-300 mb-6 break-words">
-              <p className="font-semibold text-rose-200 mb-1 flex items-center gap-1.5">
-                <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
+            <div className="p-4 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#B84A52]/25 font-mono text-xs text-[#B84A52] dark:text-[#D1666E] mb-6 break-words">
+              <p className="font-semibold mb-1 flex items-center gap-1.5">
+                <ShieldAlert className="w-3.5 h-3.5" strokeWidth={1.5} />
                 Error:
               </p>
               <span>{errorMessage}</span>
             </div>
 
-            {/* Component Stack Trace (Collapsible) */}
             {componentStack && (
               <details className="mb-6 group">
-                <summary className="text-[11px] text-slate-400 hover:text-slate-200 cursor-pointer select-none">
+                <summary className="text-[11px] text-[#64676E] dark:text-[#8E929B] hover:text-[#16181D] dark:hover:text-[#F4F3EF] cursor-pointer select-none">
                   View Component Stack Details
                 </summary>
-                <pre className="mt-2 p-3 rounded-xl bg-[#07090E]/90 border border-white/[0.08] text-[10px] text-slate-400 font-mono overflow-x-auto max-h-40">
+                <pre className="mt-2 p-3 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/[0.08] text-[10px] text-[#64676E] dark:text-[#8E929B] font-mono overflow-x-auto max-h-40">
                   {componentStack}
                 </pre>
               </details>
             )}
 
-            {/* Recovery Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center gap-3 justify-end pt-2 border-t border-white/[0.08]">
+            <div className="flex flex-col sm:flex-row items-center gap-3 justify-end pt-3 border-t border-[#16181D]/[0.08] dark:border-white/[0.08]">
               <button
                 type="button"
                 onClick={this.handleHardReset}
-                className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-[#07090E]/80 hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/[0.18] transition flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2 rounded-lg text-xs font-medium text-[#64676E] dark:text-[#8E929B] hover:text-[#16181D] dark:hover:text-[#F4F3EF] bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.1] dark:border-white/[0.1] transition flex items-center justify-center gap-2 cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Reset Session & Return to Login</span>
+                <LogOut className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>Reset Session &amp; Sign Out</span>
               </button>
 
               <button
                 type="button"
                 onClick={this.handleReset}
-                className="w-full sm:w-auto px-5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 border border-indigo-400/30 shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-2 transform-gpu active:scale-95 cursor-pointer"
+                className="w-full sm:w-auto px-5 py-2 rounded-lg text-xs font-semibold text-white dark:text-[#0A0B0D] bg-[#9E7B3B] hover:bg-[#8A6A30] dark:bg-[#C9A86A] dark:hover:bg-[#D6B87E] transition flex items-center justify-center gap-2 cursor-pointer"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Retry Rendering Dashboard</span>
+                <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>Retry Workspace</span>
               </button>
             </div>
 
-            <div className="mt-4 text-center text-[10px] text-slate-400 font-mono">
+            <div className="mt-4 text-center text-[10px] text-[#64676E] dark:text-[#8E929B] font-mono">
               Variance Tracker &bull; Error Boundary Protected &bull; MCA Minor Project
             </div>
 

@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ShieldAlert, ArrowRight, Check, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { ShieldAlert, ArrowRight, Check } from 'lucide-react';
 import { api } from '../services/api';
 
 /**
- * Mandatory Onboarding Limit Setter Component.
- * Blocks access to the main dashboard immediately following sign in / sign up
- * until the user defines and saves their monthly miscellaneous spend limit to localStorage.
- * This component is unclosable and cannot be dismissed without submitting a valid limit.
+ * Mandatory Onboarding Limit Setter Component (Private Wealth Aesthetic).
  */
 export default function OnboardingLimitModal({ onComplete, initialUser }) {
   const [limitInput, setLimitInput] = useState('2000');
@@ -32,60 +29,51 @@ export default function OnboardingLimitModal({ onComplete, initialUser }) {
         if (onComplete) {
           onComplete(savedVal);
         }
-      }, 300);
-    } catch (err) {
+      }, 250);
+    } catch {
       setError('Failed to persist limit. Please try again.');
       setSaving(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#07090E]/95 backdrop-blur-xl flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#F8F7F4] dark:bg-[#0A0B0D] flex items-center justify-center p-4 transition-colors">
       <motion.div
-        initial={{ opacity: 0, scale: 0.94, y: 16 }}
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
-        className="w-full max-w-lg rounded-3xl p-8 sm:p-10 obsidian-card border border-sky-500/30 shadow-[0_0_50px_-10px_rgba(56,189,248,0.25)] relative overflow-hidden"
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-lg p-8 sm:p-10 obsidian-card relative overflow-hidden"
       >
-        {/* Subtle decorative glow */}
-        <div className="absolute -top-24 -right-24 w-52 h-52 bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Step Badge & Welcome Header */}
         <div className="mb-6">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-sky-500/15 text-sky-300 border border-sky-500/30 flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3 text-sky-400" />
-              Mandatory Setup &bull; Step 1 of 1
-            </span>
-          </div>
+          <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-[0.16em] bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 text-[#9E7B3B] dark:text-[#C9A86A] border border-[#9E7B3B]/30 dark:border-[#C9A86A]/30 mb-3">
+            Mandatory Setup &bull; Guardrail Calibration
+          </span>
 
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-50 tracking-tight">
+          <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#16181D] dark:text-[#F4F3EF] tracking-tight">
             Welcome to Variance Tracker
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400 font-medium mt-1 leading-relaxed">
-            Before accessing the analytics dashboard, you must configure your monthly threshold for miscellaneous and discretionary expenditures.
+          <p className="text-xs sm:text-sm text-[#64676E] dark:text-[#8E929B] mt-2 leading-relaxed">
+            Before entering your workspace, establish your monthly ceiling for miscellaneous and discretionary expenditures.
           </p>
         </div>
 
-        {/* Informational Guidance Box */}
-        <div className="p-4 rounded-2xl bg-[#0D121D]/90 border border-white/[0.08] mb-6 space-y-1.5 text-xs">
-          <div className="flex items-center gap-2 text-sky-400 font-semibold">
-            <ShieldAlert className="w-4 h-4 shrink-0" />
-            <span>Why is this required?</span>
+        <div className="p-4 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/[0.08] mb-6 space-y-1.5 text-xs">
+          <div className="flex items-center gap-2 text-[#9E7B3B] dark:text-[#C9A86A] font-medium">
+            <ShieldAlert className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+            <span>Why this guardrail matters</span>
           </div>
-          <p className="text-slate-400 leading-relaxed">
-            The Variance Anomaly Engine evaluates statement items against this benchmark. If low-value micro-spend leaks in discretionary categories exceed this limit upon ingestion, an automated breach alert will be triggered.
+          <p className="text-[#64676E] dark:text-[#8E929B] leading-relaxed">
+            Both bank CSV micro-anomalies and Weekly Cash Notepad entries are evaluated against this benchmark. Automated breach alerts trigger when exceeded.
           </p>
         </div>
 
-        {/* Unclosable Input Form */}
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">
+            <label className="block text-[10px] font-mono font-medium text-[#64676E] dark:text-[#8E929B] mb-1.5 uppercase tracking-wider">
               Monthly Miscellaneous Spend Limit (₹)
             </label>
             <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-base font-mono font-semibold">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#64676E] dark:text-[#8E929B] text-base font-mono">
                 ₹
               </span>
               <input
@@ -98,18 +86,17 @@ export default function OnboardingLimitModal({ onComplete, initialUser }) {
                   setLimitInput(e.target.value);
                   setError(null);
                 }}
-                className="w-full pl-9 pr-4 py-3 rounded-2xl bg-[#090D15] border border-white/[0.12] text-slate-50 font-mono text-base font-semibold focus:outline-none focus:border-sky-500/80 transition shadow-inner"
+                className="w-full pl-9 pr-4 py-3 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/[0.1] text-[#16181D] dark:text-[#F4F3EF] font-mono tabular-nums text-base font-semibold focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors"
                 placeholder="2000"
                 autoFocus
               />
             </div>
-            {error && <p className="text-xs text-rose-400 mt-1.5 font-medium">{error}</p>}
+            {error && <p className="text-xs text-[#B84A52] dark:text-[#D1666E] mt-1.5">{error}</p>}
           </div>
 
-          {/* Quick Preset Buttons */}
           <div>
-            <span className="block text-[11px] font-medium text-slate-400 mb-2">
-              Select a Recommended Monthly Limit:
+            <span className="block text-[11px] text-[#64676E] dark:text-[#8E929B] mb-2">
+              Recommended Benchmarks:
             </span>
             <div className="flex items-center gap-2 flex-wrap">
               {PRESETS.map((p) => (
@@ -120,10 +107,10 @@ export default function OnboardingLimitModal({ onComplete, initialUser }) {
                     setLimitInput(String(p));
                     setError(null);
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-mono font-medium border transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border transition-colors cursor-pointer ${
                     Number(limitInput) === p
-                      ? 'bg-sky-500/20 text-sky-300 border-sky-500/40 shadow-sm'
-                      : 'bg-white/[0.03] text-slate-400 border-white/[0.08] hover:border-white/[0.18] hover:text-slate-200'
+                      ? 'border-[#9E7B3B] dark:border-[#C9A86A] bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 text-[#9E7B3B] dark:text-[#C9A86A] font-semibold'
+                      : 'border-[#16181D]/[0.1] dark:border-white/[0.08] text-[#64676E] dark:text-[#8E929B] hover:border-[#16181D]/20 dark:hover:border-white/20'
                   }`}
                 >
                   ₹{p.toLocaleString('en-IN')}
@@ -132,22 +119,21 @@ export default function OnboardingLimitModal({ onComplete, initialUser }) {
             </div>
           </div>
 
-          {/* Unclosable Submit Button */}
           <div className="pt-2">
             <button
               type="submit"
               disabled={saving}
-              className="w-full py-3 px-5 text-xs font-bold rounded-2xl text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 border border-sky-400/30 shadow-lg shadow-sky-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer transform-gpu active:scale-95 disabled:opacity-50"
+              className="w-full py-3 px-5 text-xs font-semibold rounded-lg text-white dark:text-[#0A0B0D] bg-[#9E7B3B] hover:bg-[#8A6A30] dark:bg-[#C9A86A] dark:hover:bg-[#D6B87E] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {saving ? (
                 <>
-                  <Check className="w-4 h-4 text-white animate-bounce" />
-                  <span>Saving &amp; Launching Dashboard...</span>
+                  <Check className="w-4 h-4" strokeWidth={1.5} />
+                  <span>Initializing Workspace...</span>
                 </>
               ) : (
                 <>
-                  <span>Save Limit &amp; Enter Dashboard</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Save Guardrail &amp; Continue</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
                 </>
               )}
             </button>
@@ -157,4 +143,3 @@ export default function OnboardingLimitModal({ onComplete, initialUser }) {
     </div>
   );
 }
-

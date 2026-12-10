@@ -3,25 +3,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   UploadCloud,
   FileSpreadsheet,
-  Sparkles,
   Loader2,
   ShieldCheck,
-  CheckCircle2,
   Layers,
-  ArrowRight,
 } from 'lucide-react';
 import { api } from '../services/api';
 
 /**
- * EmptyStateDropZone
- *
- * Standout, modern centerpiece component for the initial user state.
- * Features:
- * 1. Glassmorphic frosted container with deep charcoal gradients & animated ambient glow.
- * 2. Interactive drag-and-drop zone with scale-up on hover and neon border accents.
- * 3. Continuously floating upload icon animation.
- * 4. Sleek text-gradient typography.
- * 5. Vivid gradient action button with glowing box-shadow and click feedback.
+ * EmptyStateDropZone (Private Wealth Aesthetic)
+ * Clean editorial centerpiece for uploading CSV bank/UPI statements inside the Analytics view.
  */
 export default function EmptyStateDropZone({
   onOpenUpload,
@@ -46,7 +36,6 @@ export default function EmptyStateDropZone({
     setIsProcessing(true);
 
     try {
-      // Ingest and analyze directly via client-side PapaParse & varianceEngine
       const summary = await api.uploadCSV(validCsvs, currentUser);
       if (onUploadSuccess) {
         await onUploadSuccess(summary);
@@ -87,36 +76,14 @@ export default function EmptyStateDropZone({
   };
 
   return (
-    <div className="relative w-full my-6 flex items-center justify-center">
-      {/* 1. Subtle, Animated Glowing Ambient Light behind container */}
+    <div className="relative w-full my-4 flex items-center justify-center">
       <motion.div
-        animate={{
-          scale: isDragging ? [1.05, 1.18, 1.05] : [1, 1.12, 1],
-          opacity: isDragging ? [0.6, 0.85, 0.6] : [0.35, 0.55, 0.35],
-        }}
-        transition={{
-          duration: 5,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-        className="absolute -inset-4 sm:-inset-6 bg-gradient-to-r from-indigo-500/25 via-sky-500/25 to-violet-600/25 rounded-[3rem] blur-3xl pointer-events-none -z-10 transform-gpu"
-      />
-
-      {/* Main Glassmorphic Outer Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
-        className="relative w-full max-w-3xl rounded-[2.5rem] p-6 sm:p-10 md:p-12 bg-gradient-to-b from-white/95 via-slate-50/90 to-white/95 dark:from-[#0D121D]/90 dark:via-[#0A0E18]/85 dark:to-[#07090E]/95 backdrop-blur-2xl border border-slate-200 dark:border-white/[0.08] shadow-lg dark:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.12)] overflow-hidden"
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="wealth-card w-full max-w-3xl p-6 sm:p-10 md:p-12"
       >
-        {/* Decorative Grid Pattern Texture */}
-        <div className="absolute inset-0 bg-[radial-gradient(#0000000a_1px,transparent_1px)] dark:bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none opacity-40" />
-
-        {/* 2. Interactive Drag-and-Drop Zone */}
-        <motion.div
-          whileHover={{ scale: 1.015 }}
-          whileTap={{ scale: 0.995 }}
-          transition={{ duration: 0.2 }}
+        <div
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
@@ -126,13 +93,12 @@ export default function EmptyStateDropZone({
               else fileInputRef.current?.click();
             }
           }}
-          className={`relative z-10 w-full rounded-3xl p-8 sm:p-12 text-center flex flex-col items-center justify-center space-y-6 border-2 border-dashed transition-all duration-300 cursor-pointer ${
+          className={`w-full rounded-xl p-8 sm:p-12 text-center flex flex-col items-center justify-center space-y-6 border border-dashed transition-all duration-200 cursor-pointer ${
             isDragging
-              ? 'border-sky-500 dark:border-sky-400 bg-sky-500/10 shadow-[0_0_40px_-5px_rgba(56,189,248,0.45)] scale-[1.02]'
-              : 'border-slate-300 dark:border-white/[0.12] hover:border-sky-500/60 dark:hover:border-sky-400/50 bg-slate-50/70 dark:bg-white/[0.02] hover:bg-slate-100/80 dark:hover:bg-white/[0.04] shadow-inner dark:shadow-[inset_0_0_30px_rgba(255,255,255,0.02)]'
+              ? 'border-[#9E7B3B] dark:border-[#C9A86A] bg-[#9E7B3B]/[0.06] dark:bg-[#C9A86A]/[0.06]'
+              : 'border-[#16181D]/[0.16] dark:border-white/[0.14] hover:border-[#9E7B3B] dark:hover:border-[#C9A86A] bg-[#F8F7F4]/60 dark:bg-[#0A0B0D]/60'
           }`}
         >
-          {/* Hidden File Input for fallback or direct click selection */}
           <input
             ref={fileInputRef}
             type="file"
@@ -142,114 +108,80 @@ export default function EmptyStateDropZone({
             className="hidden"
           />
 
-          {/* 3. Floating Icon Animation */}
-          <div className="relative">
-            <motion.div
-              animate={{
-                y: isProcessing ? 0 : [0, -10, 0],
-              }}
-              transition={{
-                duration: 3,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-slate-100 to-slate-200/50 dark:from-white/[0.08] dark:to-white/[0.02] border border-slate-300/80 dark:border-white/[0.14] flex items-center justify-center shadow-md dark:shadow-[0_10px_30px_-5px_rgba(56,189,248,0.3)] backdrop-blur-md group"
-            >
-              {/* Inner ambient glow behind the icon */}
-              <div className="absolute inset-2 rounded-2xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 blur-md pointer-events-none" />
-
-              {isProcessing ? (
-                <Loader2 className="w-10 h-10 sm:w-12 sm:h-12 text-sky-500 dark:text-sky-400 animate-spin" />
-              ) : (
-                <UploadCloud className="w-10 h-10 sm:w-12 sm:h-12 text-sky-500 dark:text-sky-400 transition-transform duration-300 group-hover:scale-110" />
-              )}
-            </motion.div>
-
-            {/* Sparkle decorative indicator */}
-            {!isProcessing && (
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
-                className="absolute -top-2 -right-2 p-1.5 rounded-xl bg-indigo-500/15 dark:bg-indigo-500/20 border border-indigo-500/30 dark:border-indigo-500/40 text-indigo-600 dark:text-indigo-300 backdrop-blur-md shadow-sm"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-              </motion.div>
+          <div className="w-16 h-16 rounded-full bg-white dark:bg-[#121418] border border-[#16181D]/[0.1] dark:border-white/[0.1] flex items-center justify-center">
+            {isProcessing ? (
+              <Loader2 className="w-7 h-7 text-[#9E7B3B] dark:text-[#C9A86A] animate-spin" strokeWidth={1.5} />
+            ) : (
+              <UploadCloud className="w-7 h-7 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
             )}
           </div>
 
-          {/* 4. Premium Typography */}
-          <div className="max-w-lg space-y-2.5">
-            <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-100 dark:to-slate-400 bg-clip-text text-transparent">
+          <div className="max-w-lg space-y-2">
+            <h3 className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#16181D] dark:text-[#F4F3EF]">
               No Statement Ingested Yet
             </h3>
-            <p className="text-sm sm:text-base font-semibold text-slate-700 dark:text-slate-300">
+            <p className="text-sm font-medium text-[#64676E] dark:text-[#8E929B]">
               Please Ingest a CSV to view analytics
             </p>
-            <p className="text-xs text-slate-500 font-normal">
-              Drag and drop your bank or UPI statements directly here, or click to browse
+            <p className="text-xs text-[#64676E]/80 dark:text-[#8E929B]/80">
+              Drag and drop bank or UPI statements directly here, or select files from your workstation.
             </p>
           </div>
 
-          {/* 5. Upgraded Action Button */}
-          <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
-            <motion.button
+          <div className="pt-1">
+            <button
               type="button"
               disabled={isProcessing}
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.96 }}
               onClick={(e) => {
                 e.stopPropagation();
                 if (onOpenUpload) onOpenUpload();
                 else fileInputRef.current?.click();
               }}
-              className="px-7 py-3 rounded-2xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-500 via-sky-500 to-violet-600 hover:from-indigo-400 hover:via-sky-400 hover:to-violet-500 border border-indigo-400/30 shadow-[0_0_25px_-3px_rgba(99,102,241,0.5)] hover:shadow-[0_0_35px_rgba(56,189,248,0.6)] transition-all duration-300 flex items-center gap-2.5 cursor-pointer transform-gpu"
+              className="px-6 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white dark:text-[#0A0B0D] bg-[#9E7B3B] hover:bg-[#8A6A30] dark:bg-[#C9A86A] dark:hover:bg-[#D6B87E] transition-colors flex items-center gap-2 cursor-pointer"
             >
               {isProcessing ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-white" />
+                  <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
                   <span>Parsing Statements...</span>
                 </>
               ) : (
                 <>
-                  <UploadCloud className="w-4 h-4 text-white" />
+                  <UploadCloud className="w-4 h-4" strokeWidth={1.5} />
                   <span>Ingest Statement CSV</span>
                 </>
               )}
-            </motion.button>
+            </button>
           </div>
 
-          {/* Error Notification Banner if drag & drop fails */}
           <AnimatePresence>
             {uploadError && (
               <motion.div
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 8 }}
-                className="mt-2 text-xs text-rose-600 dark:text-rose-300 bg-rose-500/10 border border-rose-500/25 px-4 py-2 rounded-xl"
+                exit={{ opacity: 0, y: 6 }}
+                className="text-xs text-[#B84A52] dark:text-[#D1666E] bg-[#B84A52]/10 border border-[#B84A52]/25 px-4 py-2 rounded-lg"
               >
                 {uploadError}
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Supported Format Pills */}
-          <div className="pt-3 border-t border-slate-200 dark:border-white/[0.06] w-full flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[11px] text-slate-500 dark:text-slate-400">
-            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]">
-              <FileSpreadsheet className="w-3.5 h-3.5 text-sky-500 dark:text-sky-400" />
-              <span>Standard .CSV Format</span>
+          <div className="pt-4 border-t border-[#16181D]/[0.08] dark:border-white/[0.08] w-full flex flex-wrap items-center justify-center gap-3 text-[11px] text-[#64676E] dark:text-[#8E929B]">
+            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-[#121418] border border-[#16181D]/[0.08] dark:border-white/[0.08]">
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+              <span>Standard .CSV</span>
             </span>
-            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]">
-              <Layers className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
-              <span>Multi-File Batch Merge</span>
+            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-[#121418] border border-[#16181D]/[0.08] dark:border-white/[0.08]">
+              <Layers className="w-3.5 h-3.5 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+              <span>Multi-File Merge</span>
             </span>
-            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
-              <span>100% Client-Side Private</span>
+            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-[#121418] border border-[#16181D]/[0.08] dark:border-white/[0.08]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#2E8B67] dark:text-[#3FA77E]" strokeWidth={1.5} />
+              <span>Client-Side Private</span>
             </span>
           </div>
-        </motion.div>
+        </div>
       </motion.div>
     </div>
   );
 }
-

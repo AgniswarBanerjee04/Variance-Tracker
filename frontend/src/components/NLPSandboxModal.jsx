@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Cpu, Play, AlertTriangle, X, Loader2, Sparkles, Tag } from 'lucide-react';
+import { Cpu, Play, AlertTriangle, X, Loader2, Tag } from 'lucide-react';
 import { api } from '../services/api';
 
 const PRESET_UPI_STRINGS = [
-  { str: 'UPI/PAYTM*QR_CHAI_TAPRI/SBI', amt: 40.0, label: 'Chai Tapri Micro-Spend (₹40)' },
-  { str: 'UPI/PAYTM*QR_CIGARETTE_SHOP/HDFC', amt: 90.0, label: 'Cigarette Shop Micro-Spend (₹90)' },
+  { str: 'UPI/PAYTM*QR_CHAI_TAPRI/SBI', amt: 40.0, label: 'Chai Tapri (₹40)' },
+  { str: 'UPI/PAYTM*QR_CIGARETTE_SHOP/HDFC', amt: 90.0, label: 'Kiosk Spend (₹90)' },
   { str: 'UPI/SWIGGY_INSTAMART/ICICI', amt: 145.0, label: 'Swiggy Instamart (₹145)' },
-  { str: 'UPI/NETFLIX_SUBSCRIPTION/AXIS', amt: 199.0, label: 'Netflix Subscription (₹199)' },
+  { str: 'UPI/NETFLIX_SUBSCRIPTION/AXIS', amt: 199.0, label: 'Netflix (₹199)' },
   { str: 'UPI/RENT_PAYMENT_OCT/HDFC_BANK', amt: 12000.0, label: 'Rent Payment (₹12,000)' },
   { str: 'NEFT/ELECTRICITY_BILL_WBSEDCL/SBI', amt: 1450.0, label: 'Electricity Utility (₹1,450)' },
 ];
@@ -42,43 +42,38 @@ function NLPSandboxModalBase({ isOpen, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#07090E]/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
       <motion.div
-        initial={{ opacity: 0, scale: 0.97, y: 12 }}
+        initial={{ opacity: 0, scale: 0.97, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.97, y: 12 }}
-        transition={{ duration: 0.3, ease: [0.25, 1, 0.5, 1] }}
-        className="w-full max-w-2xl rounded-2xl sm:rounded-3xl p-7 obsidian-card relative overflow-hidden"
+        exit={{ opacity: 0, scale: 0.97, y: 10 }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-2xl p-7 obsidian-card relative overflow-hidden"
       >
-        {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] transition-colors duration-200 cursor-pointer"
+          className="absolute top-5 right-5 p-1.5 rounded-lg text-[#64676E] dark:text-[#8E929B] hover:text-[#16181D] dark:hover:text-[#F4F3EF] transition-colors cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5" strokeWidth={1.5} />
         </button>
 
-        {/* Title */}
-        <div className="mb-5">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sky-400 backdrop-blur-md shadow-[0_0_12px_-2px_rgba(56,189,248,0.25)]">
-              <Cpu className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-50 tracking-tight">
-                UPI Merchant NLP & Anomaly Sandbox
-              </h3>
-              <p className="text-xs text-slate-400 font-medium mt-0.5">
-                Simulate raw Indian UPI descriptors through token normalization & micro-expenditure detection heuristics.
-              </p>
-            </div>
+        <div className="mb-5 flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 border border-[#9E7B3B]/25 dark:border-[#C9A86A]/25 text-[#9E7B3B] dark:text-[#C9A86A]">
+            <Cpu className="w-4 h-4" strokeWidth={1.5} />
+          </div>
+          <div>
+            <h3 className="font-editorial text-lg font-semibold text-[#16181D] dark:text-[#F4F3EF] tracking-tight">
+              UPI Merchant NLP &amp; Anomaly Sandbox
+            </h3>
+            <p className="text-xs text-[#64676E] dark:text-[#8E929B] mt-0.5">
+              Simulate raw Indian UPI descriptors through deterministic token normalization &amp; anomaly heuristics.
+            </p>
           </div>
         </div>
 
-        {/* Quick Presets */}
         <div className="mb-4">
-          <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-2">
-            Test Statement Presets:
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#64676E] dark:text-[#8E929B] block mb-2">
+            Test Presets
           </span>
           <div className="flex flex-wrap gap-1.5">
             {PRESET_UPI_STRINGS.map((p, i) => (
@@ -86,19 +81,17 @@ function NLPSandboxModalBase({ isOpen, onClose }) {
                 key={i}
                 type="button"
                 onClick={() => handleSelectPreset(p)}
-                className="px-2.5 py-1 text-[11px] font-medium rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 hover:text-white transition-colors duration-150 flex items-center gap-1 backdrop-blur-md cursor-pointer"
+                className="px-2.5 py-1 text-[11px] font-medium rounded-md bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.1] dark:border-white/[0.1] hover:border-[#9E7B3B] dark:hover:border-[#C9A86A] text-[#16181D] dark:text-[#F4F3EF] transition-colors cursor-pointer"
               >
-                <Sparkles className="w-3 h-3 text-sky-400" />
-                <span>{p.label}</span>
+                {p.label}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Interactive Inputs */}
         <div className="space-y-3.5 mb-5">
           <div>
-            <label className="block text-[11px] font-medium text-slate-300 uppercase tracking-wider mb-1">
+            <label className="block text-[10px] font-mono uppercase tracking-wider text-[#64676E] dark:text-[#8E929B] mb-1">
               Raw Descriptor String
             </label>
             <input
@@ -106,12 +99,12 @@ function NLPSandboxModalBase({ isOpen, onClose }) {
               value={rawString}
               onChange={(e) => setRawString(e.target.value)}
               placeholder="e.g. UPI/40123/PAYTM*QR_Chai/SBI"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#07090E]/80 border border-white/[0.08] text-slate-50 font-mono text-xs focus:outline-none focus:border-indigo-500/70 transition-colors duration-200"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/[0.1] text-[#16181D] dark:text-[#F4F3EF] font-mono text-xs focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-medium text-slate-300 uppercase tracking-wider mb-1">
+            <label className="block text-[10px] font-mono uppercase tracking-wider text-[#64676E] dark:text-[#8E929B] mb-1">
               Transaction Amount (₹)
             </label>
             <input
@@ -120,85 +113,74 @@ function NLPSandboxModalBase({ isOpen, onClose }) {
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="40.0"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#07090E]/80 border border-white/[0.08] text-slate-50 font-mono text-xs focus:outline-none focus:border-indigo-500/70 transition-colors duration-200"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/[0.1] text-[#16181D] dark:text-[#F4F3EF] font-mono tabular-nums text-xs focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors"
             />
           </div>
         </div>
 
-        {/* Action Button */}
         <div className="flex justify-end mb-5">
           <button
             type="button"
             onClick={handleRunAnalysis}
             disabled={loading}
-            className="px-4 py-2 text-xs font-bold rounded-xl text-white bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 border border-indigo-400/30 shadow-md shadow-indigo-500/20 transition-all duration-200 flex items-center gap-2 disabled:opacity-40 transform-gpu active:scale-95 cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold rounded-lg text-white dark:text-[#0A0B0D] bg-[#9E7B3B] hover:bg-[#8A6A30] dark:bg-[#C9A86A] dark:hover:bg-[#D6B87E] transition-colors flex items-center gap-2 disabled:opacity-40 cursor-pointer"
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Processing Tokens...</span>
+                <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+                <span>Evaluating...</span>
               </>
             ) : (
               <>
-                <Play className="w-3.5 h-3.5" />
-                <span>Evaluate Anomaly Model</span>
+                <Play className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>Evaluate Heuristic Model</span>
               </>
             )}
           </button>
         </div>
 
-        {/* Result Card */}
         <AnimatePresence>
           {result && (
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className={`p-4 rounded-xl border backdrop-blur-md transform-gpu ${
+              className={`p-4 rounded-lg border ${
                 result.variance_flag
-                  ? 'bg-rose-500/10 border-rose-500/25'
-                  : 'bg-emerald-500/10 border-emerald-500/25'
+                  ? 'bg-[#B84A52]/10 border-[#B84A52]/25'
+                  : 'bg-[#2E8B67]/10 border-[#2E8B67]/25'
               }`}
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-slate-50 flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-sky-400" />
+                <span className="text-xs font-semibold text-[#16181D] dark:text-[#F4F3EF] flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
                   Classification Output
                 </span>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold border ${
                     result.variance_flag
-                      ? 'bg-rose-500/15 text-rose-300 border-rose-500/25'
-                      : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25'
+                      ? 'bg-[#B84A52]/15 text-[#B84A52] dark:text-[#D1666E] border-[#B84A52]/25'
+                      : 'bg-[#2E8B67]/15 text-[#2E8B67] dark:text-[#3FA77E] border-[#2E8B67]/25'
                   }`}
                 >
-                  {result.variance_flag ? '⚠️ Micro-Anomaly Drain' : '✅ Standard Spend'}
+                  {result.variance_flag ? 'Micro-Anomaly Drain' : 'Standard Spend'}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs font-mono">
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-sans font-medium">Clean Merchant:</span>
-                  <span className="text-slate-50 font-bold">{result.clean_merchant}</span>
+                  <span className="text-[#64676E] dark:text-[#8E929B] block text-[10px] uppercase font-sans">Clean Merchant:</span>
+                  <span className="text-[#16181D] dark:text-[#F4F3EF] font-semibold">{result.clean_merchant}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-sans font-medium">Normalized Category:</span>
-                  <span className="text-slate-50 font-bold">{result.category_name}</span>
-                </div>
-                <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-sans font-medium">Amount:</span>
-                  <span className="text-sky-400 font-bold">₹{parseFloat(result.amount).toFixed(2)}</span>
-                </div>
-                <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-sans font-medium">Confidence Score:</span>
-                  <span className="text-violet-400 font-bold">{(result.confidence_score * 100).toFixed(0)}%</span>
+                  <span className="text-[#64676E] dark:text-[#8E929B] block text-[10px] uppercase font-sans">Category:</span>
+                  <span className="text-[#16181D] dark:text-[#F4F3EF] font-semibold">{result.category || result.category_name}</span>
                 </div>
               </div>
 
-              {result.anomaly_reason && (
-                <div className="mt-3 pt-2.5 border-t border-white/[0.08] text-xs text-rose-300 font-sans">
-                  <strong>Detection Rationale:</strong> {result.anomaly_reason}
+              {(result.reason || result.anomaly_reason) && (
+                <div className="mt-3 pt-2.5 border-t border-[#16181D]/[0.08] dark:border-white/[0.08] text-xs text-[#64676E] dark:text-[#8E929B] font-sans">
+                  <strong className="text-[#16181D] dark:text-[#F4F3EF]">Rationale:</strong> {result.reason || result.anomaly_reason}
                 </div>
               )}
             </motion.div>
@@ -206,13 +188,12 @@ function NLPSandboxModalBase({ isOpen, onClose }) {
 
           {error && (
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-300 text-xs flex items-center gap-2"
+              className="p-3 rounded-lg bg-[#B84A52]/10 border border-[#B84A52]/25 text-[#B84A52] dark:text-[#D1666E] text-xs flex items-center gap-2"
             >
-              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
+              <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
               <span>{error}</span>
             </motion.div>
           )}
