@@ -121,7 +121,7 @@ function DropZoneBase({ isOpen, onClose, onUploadSuccess, currentUser }) {
 
         <div className="mb-6">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 border border-[#9E7B3B]/25 dark:border-[#C9A86A]/25 text-[#9E7B3B] dark:text-[#C9A86A]">
+            <div className="p-2 rounded-lg bg-sky-600/10 dark:bg-sky-400/10 border border-sky-600/25 dark:border-sky-300/25 text-sky-600 dark:text-sky-300">
               <Layers className="w-4 h-4" strokeWidth={1.5} />
             </div>
             <div>
@@ -151,18 +151,18 @@ function DropZoneBase({ isOpen, onClose, onUploadSuccess, currentUser }) {
           onClick={() => fileInputRef.current?.click()}
           className={`border border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${
             isDragging
-              ? 'border-[#9E7B3B] dark:border-[#C9A86A] bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10'
+              ? 'border-sky-600 dark:border-sky-300 bg-sky-600/10 dark:bg-sky-400/10'
               : selectedFiles.length > 0
               ? 'border-[#2E8B67]/50 bg-[#2E8B67]/5'
-              : 'border-[#16181D]/[0.16] dark:border-white/[0.14] hover:border-[#9E7B3B] dark:hover:border-[#C9A86A] bg-[#F8F7F4] dark:bg-[#0A0B0D]'
+              : 'border-[#16181D]/[0.16] dark:border-white/[0.14] hover:border-sky-600 dark:hover:border-sky-300 bg-[#F8FAFC] dark:bg-[#0A0B0D]'
           }`}
         >
           <div className="flex flex-col items-center justify-center space-y-3">
-            <div className="w-11 h-11 rounded-full bg-white dark:bg-[#121418] border border-[#16181D]/[0.08] dark:border-white/[0.08] flex items-center justify-center">
+            <div className="w-11 h-11 rounded-full bg-white dark:bg-[#121418] border border-[#16181D]/[0.08] dark:border-white/10 flex items-center justify-center">
               {selectedFiles.length > 0 ? (
                 <Layers className="w-5 h-5 text-[#2E8B67] dark:text-[#3FA77E]" strokeWidth={1.5} />
               ) : (
-                <UploadCloud className="w-5 h-5 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+                <UploadCloud className="w-5 h-5 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
               )}
             </div>
 
@@ -181,7 +181,7 @@ function DropZoneBase({ isOpen, onClose, onUploadSuccess, currentUser }) {
             ) : (
               <div>
                 <p className="text-sm font-medium text-[#16181D] dark:text-[#F4F3EF]">
-                  Drop CSV files here, or <span className="text-[#9E7B3B] dark:text-[#C9A86A] underline">browse</span>
+                  Drop CSV files here, or <span className="text-sky-600 dark:text-sky-300 underline">browse</span>
                 </p>
                 <p className="text-xs text-[#64676E] dark:text-[#8E929B] mt-1">
                   Supports multi-file batch upload (UPI, HDFC, SBI, ICICI, Paytm formats)
@@ -201,7 +201,7 @@ function DropZoneBase({ isOpen, onClose, onUploadSuccess, currentUser }) {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="text-[#9E7B3B] dark:text-[#C9A86A] text-[11px] font-medium flex items-center gap-1 cursor-pointer hover:underline"
+                  className="text-sky-600 dark:text-sky-300 text-[11px] font-medium flex items-center gap-1 cursor-pointer hover:underline"
                 >
                   <Plus className="w-3 h-3" strokeWidth={1.5} />
                   <span>Add File</span>
@@ -285,7 +285,7 @@ function DropZoneBase({ isOpen, onClose, onUploadSuccess, currentUser }) {
             type="button"
             onClick={handleUpload}
             disabled={!selectedFiles.length || uploading}
-            className="px-5 py-2 text-xs font-semibold rounded-lg text-white dark:text-[#0A0B0D] bg-[#9E7B3B] hover:bg-[#8A6A30] dark:bg-[#C9A86A] dark:hover:bg-[#D6B87E] transition-colors flex items-center gap-2 disabled:opacity-40 cursor-pointer"
+            className="px-5 py-2 text-xs font-semibold rounded-lg text-white dark:text-[#0A0B0D] bg-sky-600 hover:bg-sky-700 dark:bg-sky-400 dark:hover:bg-sky-300 transition-colors flex items-center gap-2 disabled:opacity-40 cursor-pointer"
           >
             {uploading ? (
               <>

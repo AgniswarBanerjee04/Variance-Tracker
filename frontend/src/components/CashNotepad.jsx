@@ -32,9 +32,8 @@ function getTodayDayName() {
 }
 
 /**
- * Weekly Cash Payment Notepad (Private Wealth Aesthetic).
- * Refined Mon–Sun day selector with Champagne Gold (#C9A86A) active state,
- * hairline dividers, editorial headings, and tabular financial numerals.
+ * Weekly Cash Payment Notepad (Ice Sky / Steel Blue Palette).
+ * Organized Monday–Sunday with soothing sky-blue active day indicators and hairline dividers.
  */
 export default function CashNotepad({
   cashSummary,
@@ -99,15 +98,15 @@ export default function CashNotepad({
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="space-y-6"
     >
-      {/* Top Executive Summary Card */}
+      {/* Top Summary Card */}
       <div className="wealth-card p-6 sm:p-8">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <span className="text-[10px] font-mono font-medium uppercase tracking-[0.18em] text-[#9E7B3B] dark:text-[#C9A86A] block mb-1.5">
+            <span className="text-[10px] font-mono font-medium uppercase tracking-[0.18em] text-sky-600 dark:text-sky-300 block mb-1.5">
               OFFLINE MISCELLANEOUS LEDGER
             </span>
             <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#16181D] dark:text-[#F4F3EF] tracking-tight flex items-center gap-3">
-              <NotebookPen className="w-5 h-5 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+              <NotebookPen className="w-5 h-5 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
               <span>Weekly Cash Payment Notepad</span>
             </h1>
             <p className="text-xs sm:text-sm text-[#64676E] dark:text-[#8E929B] mt-1.5 max-w-2xl">
@@ -116,11 +115,11 @@ export default function CashNotepad({
           </div>
 
           <div className="grid grid-cols-2 sm:flex sm:items-center gap-4 shrink-0">
-            <div className="px-4 py-3 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/[0.08]">
+            <div className="px-4 py-3 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/10">
               <span className="text-[10px] uppercase font-mono tracking-wider text-[#64676E] dark:text-[#8E929B] block mb-0.5">
                 Weekly Cash
               </span>
-              <span className="text-lg font-semibold font-mono tabular-nums text-[#9E7B3B] dark:text-[#C9A86A]">
+              <span className="text-lg font-semibold font-mono tabular-nums text-sky-600 dark:text-sky-300">
                 ₹{weeklyTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
@@ -129,7 +128,7 @@ export default function CashNotepad({
               className={`px-4 py-3 rounded-lg border ${
                 isExceeded
                   ? 'bg-[#B84A52]/10 border-[#B84A52]/30'
-                  : 'bg-[#F8F7F4] dark:bg-[#0A0B0D] border-[#16181D]/[0.08] dark:border-white/[0.08]'
+                  : 'bg-[#F8FAFC] dark:bg-[#0A0B0D] border-[#16181D]/[0.08] dark:border-white/10'
               }`}
             >
               <span className="text-[10px] uppercase font-mono tracking-wider text-[#64676E] dark:text-[#8E929B] block mb-0.5">
@@ -148,7 +147,7 @@ export default function CashNotepad({
           </div>
         </div>
 
-        {/* Hairline Budget Progress Strip */}
+        {/* Budget Progress Strip */}
         <div className="mt-6 pt-5 border-t border-[#16181D]/[0.08] dark:border-white/[0.08]">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums mb-2">
             <div className="flex items-center gap-2 text-[#64676E] dark:text-[#8E929B]">
@@ -157,7 +156,7 @@ export default function CashNotepad({
               </span>
               <span>+</span>
               <span>
-                Cash: <strong className="text-[#9E7B3B] dark:text-[#C9A86A]">₹{weeklyTotal.toFixed(2)}</strong>
+                Cash: <strong className="text-sky-600 dark:text-sky-300">₹{weeklyTotal.toFixed(2)}</strong>
               </span>
             </div>
 
@@ -183,7 +182,7 @@ export default function CashNotepad({
                 isExceeded
                   ? 'bg-[#B84A52] dark:bg-[#D1666E]'
                   : utilizationPct >= 75
-                  ? 'bg-[#9E7B3B] dark:bg-[#C9A86A]'
+                  ? 'bg-sky-600 dark:bg-sky-300'
                   : 'bg-[#2E8B67] dark:bg-[#3FA77E]'
               }`}
             />
@@ -191,7 +190,7 @@ export default function CashNotepad({
         </div>
       </div>
 
-      {/* Sleek 7-Day Selector Bar with Hairline Dividers & Champagne Gold Active Pill */}
+      {/* 7-Day Selector Bar with Hairline Dividers & Ice Sky Active Pill */}
       <div className="wealth-card p-2 overflow-x-auto">
         <div className="grid grid-cols-7 min-w-[600px] divide-x divide-[#16181D]/[0.06] dark:divide-white/[0.06]">
           {DAYS_OF_WEEK.map((day) => {
@@ -209,8 +208,8 @@ export default function CashNotepad({
                   }}
                   className={`w-full px-3 py-2.5 rounded-lg border text-left transition-all duration-150 cursor-pointer ${
                     isActive
-                      ? 'border-[#9E7B3B] dark:border-[#C9A86A] bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 text-[#9E7B3B] dark:text-[#C9A86A]'
-                      : 'border-transparent text-[#64676E] dark:text-[#8E929B] hover:bg-[#F8F7F4] dark:hover:bg-white/[0.03] hover:text-[#16181D] dark:hover:text-[#F4F3EF]'
+                      ? 'border-sky-600 dark:border-sky-300 bg-sky-600/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-300'
+                      : 'border-transparent text-[#64676E] dark:text-[#8E929B] hover:bg-[#F8FAFC] dark:hover:bg-white/[0.03] hover:text-[#16181D] dark:hover:text-[#F4F3EF]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -219,8 +218,8 @@ export default function CashNotepad({
                       <span
                         className={`text-[10px] font-mono tabular-nums px-1.5 rounded-full border ${
                           isActive
-                            ? 'border-[#9E7B3B]/40 dark:border-[#C9A86A]/40 bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 text-[#9E7B3B] dark:text-[#C9A86A]'
-                            : 'border-[#16181D]/[0.08] dark:border-white/[0.08] text-[#64676E] dark:text-[#8E929B]'
+                            ? 'border-sky-600/40 dark:border-sky-300/40 bg-sky-600/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-300'
+                            : 'border-[#16181D]/[0.08] dark:border-white/10 text-[#64676E] dark:text-[#8E929B]'
                         }`}
                       >
                         {dayCount}
@@ -230,7 +229,7 @@ export default function CashNotepad({
                   <div
                     className={`text-xs font-mono tabular-nums font-medium mt-1 truncate ${
                       isActive
-                        ? 'text-[#9E7B3B] dark:text-[#C9A86A]'
+                        ? 'text-sky-600 dark:text-sky-300'
                         : dayTotal > 0
                         ? 'text-[#16181D] dark:text-[#F4F3EF]'
                         : 'text-[#64676E]/60 dark:text-[#8E929B]/60'
@@ -254,12 +253,11 @@ export default function CashNotepad({
               NEW ENTRY
             </span>
             <h2 className="font-editorial text-xl font-semibold text-[#16181D] dark:text-[#F4F3EF] flex items-center gap-2">
-              <CalendarDays className="w-4 h-4 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+              <CalendarDays className="w-4 h-4 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
               <span>{selectedDay} Payment</span>
             </h2>
           </div>
 
-          {/* Quick Preset Chips */}
           <div className="mb-5">
             <span className="block text-[10px] font-mono uppercase tracking-wider text-[#64676E] dark:text-[#8E929B] mb-2">
               Common Categories
@@ -277,8 +275,8 @@ export default function CashNotepad({
                     }}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-[#9E7B3B] dark:border-[#C9A86A] bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 text-[#9E7B3B] dark:text-[#C9A86A]'
-                        : 'bg-[#F8F7F4] dark:bg-[#0A0B0D] text-[#64676E] dark:text-[#8E929B] border-[#16181D]/[0.08] dark:border-white/[0.08] hover:border-[#16181D]/20 dark:hover:border-white/20 hover:text-[#16181D] dark:hover:text-[#F4F3EF]'
+                        ? 'border-sky-600 dark:border-sky-300 bg-sky-600/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-300'
+                        : 'bg-[#F8FAFC] dark:bg-[#0A0B0D] text-[#64676E] dark:text-[#8E929B] border-[#16181D]/[0.08] dark:border-white/10 hover:border-sky-600/40 dark:hover:border-sky-400/40 hover:text-[#16181D] dark:hover:text-[#F4F3EF]'
                     }`}
                   >
                     {preset}
@@ -303,7 +301,7 @@ export default function CashNotepad({
                     setFormError(null);
                   }}
                   placeholder="e.g., Street Food, Auto Fare, Tea Stall"
-                  className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/[0.1] text-xs text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/60 dark:placeholder-[#8E929B]/60 focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors"
+                  className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/10 text-xs text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/60 dark:placeholder-[#8E929B]/60 focus:outline-none focus:border-sky-600 dark:focus:border-sky-300 transition-colors"
                 />
               </div>
             </div>
@@ -326,7 +324,7 @@ export default function CashNotepad({
                     setFormError(null);
                   }}
                   placeholder="50"
-                  className="w-full pl-8 pr-3.5 py-2.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/[0.1] text-xs font-mono tabular-nums font-medium text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/60 dark:placeholder-[#8E929B]/60 focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors"
+                  className="w-full pl-8 pr-3.5 py-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/10 text-xs font-mono tabular-nums font-medium text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/60 dark:placeholder-[#8E929B]/60 focus:outline-none focus:border-sky-600 dark:focus:border-sky-300 transition-colors"
                 />
               </div>
             </div>
@@ -342,7 +340,7 @@ export default function CashNotepad({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Short note"
-                  className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/[0.1] text-xs text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/60 dark:placeholder-[#8E929B]/60 focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors"
+                  className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/10 text-xs text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/60 dark:placeholder-[#8E929B]/60 focus:outline-none focus:border-sky-600 dark:focus:border-sky-300 transition-colors"
                 />
               </div>
             </div>
@@ -355,7 +353,7 @@ export default function CashNotepad({
 
             <button
               type="submit"
-              className="w-full py-2.5 px-4 rounded-lg text-xs font-semibold text-white dark:text-[#0A0B0D] bg-[#9E7B3B] hover:bg-[#8A6A30] dark:bg-[#C9A86A] dark:hover:bg-[#D6B87E] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-lg text-xs font-semibold text-white dark:text-[#0A0B0D] bg-sky-600 hover:bg-sky-700 dark:bg-sky-400 dark:hover:bg-sky-300 transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Plus className="w-4 h-4" strokeWidth={1.5} />
               <span>Record {selectedDay} Entry</span>
@@ -379,19 +377,19 @@ export default function CashNotepad({
               </h2>
             </div>
 
-            <div className="px-3.5 py-2 rounded-lg bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 border border-[#9E7B3B]/25 dark:border-[#C9A86A]/25 text-right self-start sm:self-auto">
-              <span className="text-[9px] uppercase font-mono tracking-wider text-[#9E7B3B] dark:text-[#C9A86A] block">
+            <div className="px-3.5 py-2 rounded-lg bg-sky-600/10 dark:bg-sky-400/10 border border-sky-600/25 dark:border-sky-400/25 text-right self-start sm:self-auto">
+              <span className="text-[9px] uppercase font-mono tracking-wider text-sky-600 dark:text-sky-300 block">
                 {selectedDay} Subtotal
               </span>
-              <span className="text-sm font-semibold font-mono tabular-nums text-[#9E7B3B] dark:text-[#C9A86A]">
+              <span className="text-sm font-semibold font-mono tabular-nums text-sky-600 dark:text-sky-300">
                 ₹{selectedDayTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
           </div>
 
           {dayEntries.length === 0 ? (
-            <div className="py-14 px-4 rounded-lg border border-dashed border-[#16181D]/[0.1] dark:border-white/[0.08] text-center flex flex-col items-center justify-center space-y-2">
-              <div className="w-10 h-10 rounded-full bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/[0.08] flex items-center justify-center text-[#64676E] dark:text-[#8E929B]">
+            <div className="py-14 px-4 rounded-lg border border-dashed border-[#16181D]/[0.1] dark:border-white/10 text-center flex flex-col items-center justify-center space-y-2">
+              <div className="w-10 h-10 rounded-full bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/10 flex items-center justify-center text-[#64676E] dark:text-[#8E929B]">
                 <Wallet className="w-4 h-4" strokeWidth={1.5} />
               </div>
               <p className="text-xs font-medium text-[#16181D] dark:text-[#F4F3EF]">
@@ -427,7 +425,7 @@ export default function CashNotepad({
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0 }}
                           transition={{ duration: 0.18 }}
-                          className="hover:bg-[#F8F7F4]/70 dark:hover:bg-white/[0.02] transition-colors"
+                          className="hover:bg-[#F8FAFC]/70 dark:hover:bg-white/[0.02] transition-colors"
                         >
                           <td className="py-3 pr-3">
                             <span className="font-medium text-[#16181D] dark:text-[#F4F3EF] block">
@@ -483,8 +481,8 @@ export default function CashNotepad({
                     onClick={() => setSelectedDay(day)}
                     className={`p-2 rounded-lg border text-center transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-[#9E7B3B] dark:border-[#C9A86A] bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10'
-                        : 'border-[#16181D]/[0.06] dark:border-white/[0.06] bg-[#F8F7F4]/60 dark:bg-[#0A0B0D]/60 hover:border-[#16181D]/20 dark:hover:border-white/20'
+                        ? 'border-sky-600 dark:border-sky-300 bg-sky-600/10 dark:bg-sky-400/10'
+                        : 'border-[#16181D]/[0.06] dark:border-white/[0.08] bg-[#F8FAFC]/60 dark:bg-[#0A0B0D]/60 hover:border-sky-600/40 dark:hover:border-sky-400/40'
                     }`}
                   >
                     <span className="text-[9px] font-mono text-[#64676E] dark:text-[#8E929B] block">
@@ -492,7 +490,7 @@ export default function CashNotepad({
                     </span>
                     <div className="w-full h-1 bg-[#16181D]/[0.08] dark:bg-white/[0.08] rounded-full my-1.5 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#9E7B3B] dark:bg-[#C9A86A]"
+                        className="h-full rounded-full bg-sky-600 dark:bg-sky-300"
                         style={{ width: `${barPct}%` }}
                       />
                     </div>

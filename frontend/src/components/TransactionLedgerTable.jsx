@@ -28,7 +28,7 @@ const LedgerRow = React.memo(function LedgerRow({ item, globalPrivacy }) {
   return (
     <>
       <tr
-        className={`hover:bg-[#F8F7F4]/80 dark:hover:bg-white/[0.02] transition-colors font-sans ${
+        className={`hover:bg-[#F8FAFC]/80 dark:hover:bg-white/[0.02] transition-colors font-sans ${
           isFlagged ? 'bg-[#B84A52]/[0.03]' : ''
         }`}
       >
@@ -41,7 +41,7 @@ const LedgerRow = React.memo(function LedgerRow({ item, globalPrivacy }) {
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-[#16181D] dark:text-[#F4F3EF] text-xs">{merchantStr}</span>
-                <span className="text-[9px] px-1.5 py-0.2 rounded border border-[#9E7B3B]/35 dark:border-[#C9A86A]/35 bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 text-[#9E7B3B] dark:text-[#C9A86A] font-mono uppercase">
+                <span className="text-[9px] px-1.5 py-0.2 rounded border border-sky-600/35 dark:border-sky-300/35 bg-sky-600/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-300 font-mono uppercase">
                   Revealed
                 </span>
               </div>
@@ -51,7 +51,7 @@ const LedgerRow = React.memo(function LedgerRow({ item, globalPrivacy }) {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/[0.08] text-[#64676E] dark:text-[#8E929B] font-mono text-[11px] select-none">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/10 text-[#64676E] dark:text-[#8E929B] font-mono text-[11px] select-none">
                 <Lock className="w-3 h-3 shrink-0" strokeWidth={1.5} />
                 <span className="tracking-widest">••••••••••••••••</span>
               </div>
@@ -64,8 +64,8 @@ const LedgerRow = React.memo(function LedgerRow({ item, globalPrivacy }) {
 
         <td className="py-3.5 px-4 whitespace-nowrap">
           {isVisible ? (
-            <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/[0.08] text-[#16181D] dark:text-[#F4F3EF] flex items-center gap-1 w-fit">
-              <Tag className="w-2.5 h-2.5 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+            <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/10 text-[#16181D] dark:text-[#F4F3EF] flex items-center gap-1 w-fit">
+              <Tag className="w-2.5 h-2.5 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
               {catName}
             </span>
           ) : (
@@ -83,8 +83,8 @@ const LedgerRow = React.memo(function LedgerRow({ item, globalPrivacy }) {
               onClick={() => setIsRevealed((prev) => !prev)}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-sans font-semibold transition-colors cursor-pointer border ${
                 isVisible
-                  ? 'border-[#9E7B3B] dark:border-[#C9A86A] bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 text-[#9E7B3B] dark:text-[#C9A86A]'
-                  : 'border-[#16181D]/[0.1] dark:border-white/[0.1] bg-[#F8F7F4] dark:bg-[#0A0B0D] text-[#16181D] dark:text-[#F4F3EF] hover:border-[#9E7B3B] dark:hover:border-[#C9A86A]'
+                  ? 'border-sky-600 dark:border-sky-300 bg-sky-600/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-300'
+                  : 'border-[#16181D]/[0.1] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#0A0B0D] text-[#16181D] dark:text-[#F4F3EF] hover:border-sky-600 dark:hover:border-sky-300'
               }`}
               title={isVisible ? 'Hide Narration & Vendor' : 'View Narration & Vendor'}
             >
@@ -120,22 +120,22 @@ const LedgerRow = React.memo(function LedgerRow({ item, globalPrivacy }) {
 
       <AnimatePresence>
         {isVisible && (
-          <tr className="bg-[#9E7B3B]/[0.03] dark:bg-[#C9A86A]/[0.03] border-b border-[#16181D]/[0.06] dark:border-white/[0.06]">
+          <tr className="bg-sky-600/[0.03] dark:bg-sky-400/[0.03] border-b border-[#16181D]/[0.06] dark:border-white/[0.06]">
             <td colSpan={5} className="py-3 px-4">
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.18 }}
-                className="p-3.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#9E7B3B]/25 dark:border-[#C9A86A]/25 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+                className="p-3.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-sky-600/25 dark:border-sky-300/25 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
               >
                 <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] uppercase font-mono text-[#9E7B3B] dark:text-[#C9A86A] tracking-wider">
+                    <span className="text-[10px] uppercase font-mono text-sky-600 dark:text-sky-300 tracking-wider">
                       Merchant:
                     </span>
                     <span className="text-[#16181D] dark:text-[#F4F3EF] font-semibold">{merchantStr}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-white dark:bg-[#121418] text-[#64676E] dark:text-[#8E929B] border border-[#16181D]/[0.08] dark:border-white/[0.08]">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-white dark:bg-[#121418] text-[#64676E] dark:text-[#8E929B] border border-[#16181D]/[0.08] dark:border-white/10">
                       {catName}
                     </span>
                     {item?.reference_no && (
@@ -148,7 +148,7 @@ const LedgerRow = React.memo(function LedgerRow({ item, globalPrivacy }) {
                     <span className="text-[10px] uppercase font-mono text-[#64676E] dark:text-[#8E929B] tracking-wider shrink-0 mt-0.5">
                       Narration:
                     </span>
-                    <p className="text-[#16181D] dark:text-[#F4F3EF] font-mono text-[11px] bg-white dark:bg-[#121418] px-2.5 py-1 rounded border border-[#16181D]/[0.08] dark:border-white/[0.08] break-all">
+                    <p className="text-[#16181D] dark:text-[#F4F3EF] font-mono text-[11px] bg-white dark:bg-[#121418] px-2.5 py-1 rounded border border-[#16181D]/[0.08] dark:border-white/10 break-all">
                       {rawDesc || 'N/A'}
                     </p>
                   </div>
@@ -202,11 +202,11 @@ function TransactionLedgerTableBase({
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <span className="text-[10px] font-mono font-medium tracking-[0.16em] text-[#9E7B3B] dark:text-[#C9A86A] uppercase block mb-1">
+          <span className="text-[10px] font-mono font-medium tracking-[0.16em] text-sky-600 dark:text-sky-300 uppercase block mb-1">
             LEDGER ENTITY MATRIX
           </span>
           <h2 className="font-editorial text-lg font-semibold text-[#16181D] dark:text-[#F4F3EF] tracking-tight flex items-center gap-2">
-            <Database className="w-4 h-4 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+            <Database className="w-4 h-4 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
             3NF Normalized Transaction Ledger
           </h2>
           <p className="text-xs text-[#64676E] dark:text-[#8E929B] mt-1">
@@ -221,7 +221,7 @@ function TransactionLedgerTableBase({
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 border cursor-pointer ${
               globalPrivacy
                 ? 'bg-[#2E8B67]/10 text-[#2E8B67] dark:text-[#3FA77E] border-[#2E8B67]/30'
-                : 'bg-[#F8F7F4] dark:bg-[#0A0B0D] text-[#64676E] dark:text-[#8E929B] border-[#16181D]/[0.1] dark:border-white/[0.1]'
+                : 'bg-[#F8FAFC] dark:bg-[#0A0B0D] text-[#64676E] dark:text-[#8E929B] border-[#16181D]/[0.1] dark:border-white/10'
             }`}
             title="Toggle privacy masking across all ledger rows"
           >
@@ -235,7 +235,7 @@ function TransactionLedgerTableBase({
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 border cursor-pointer ${
               varianceOnly
                 ? 'bg-[#B84A52]/10 text-[#B84A52] dark:text-[#D1666E] border-[#B84A52]/30'
-                : 'bg-[#F8F7F4] dark:bg-[#0A0B0D] text-[#64676E] dark:text-[#8E929B] border-[#16181D]/[0.1] dark:border-white/[0.1]'
+                : 'bg-[#F8FAFC] dark:bg-[#0A0B0D] text-[#64676E] dark:text-[#8E929B] border-[#16181D]/[0.1] dark:border-white/10'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -245,7 +245,7 @@ function TransactionLedgerTableBase({
           <select
             value={selectedCategory || ''}
             onChange={(e) => onSelectCategory(e.target.value ? Number(e.target.value) : null)}
-            className="px-3 py-1.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.1] dark:border-white/[0.1] text-xs text-[#16181D] dark:text-[#F4F3EF] focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.1] dark:border-white/10 text-xs text-[#16181D] dark:text-[#F4F3EF] focus:outline-none focus:border-sky-600 dark:focus:border-sky-300 transition-colors cursor-pointer"
           >
             <option value="" className="bg-white dark:bg-[#121418]">All 3NF Categories</option>
             {categoryList.map((c) => (
@@ -257,9 +257,9 @@ function TransactionLedgerTableBase({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-[#16181D]/[0.08] dark:border-white/[0.08]">
+      <div className="overflow-x-auto rounded-lg border border-[#16181D]/[0.08] dark:border-white/10">
         <table className="w-full text-left text-xs">
-          <thead className="bg-[#F8F7F4] dark:bg-[#0A0B0D] text-[10px] font-mono uppercase tracking-wider text-[#64676E] dark:text-[#8E929B] border-b border-[#16181D]/[0.08] dark:border-white/[0.08]">
+          <thead className="bg-[#F8FAFC] dark:bg-[#0A0B0D] text-[10px] font-mono uppercase tracking-wider text-[#64676E] dark:text-[#8E929B] border-b border-[#16181D]/[0.08] dark:border-white/10">
             <tr>
               <th className="py-3 px-4 font-medium">Date</th>
               <th className="py-3 px-4 font-medium">Merchant / Narration</th>
@@ -294,7 +294,7 @@ function TransactionLedgerTableBase({
             type="button"
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1}
-            className="p-1.5 rounded-lg border border-[#16181D]/[0.1] dark:border-white/[0.1] bg-[#F8F7F4] dark:bg-[#0A0B0D] hover:border-[#9E7B3B] dark:hover:border-[#C9A86A] text-[#16181D] dark:text-[#F4F3EF] disabled:opacity-30 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg border border-[#16181D]/[0.1] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#0A0B0D] hover:border-sky-600 dark:hover:border-sky-300 text-[#16181D] dark:text-[#F4F3EF] disabled:opacity-30 transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
           </button>
@@ -302,7 +302,7 @@ function TransactionLedgerTableBase({
             type="button"
             onClick={() => onPageChange(page + 1)}
             disabled={page >= totalPages}
-            className="p-1.5 rounded-lg border border-[#16181D]/[0.1] dark:border-white/[0.1] bg-[#F8F7F4] dark:bg-[#0A0B0D] hover:border-[#9E7B3B] dark:hover:border-[#C9A86A] text-[#16181D] dark:text-[#F4F3EF] disabled:opacity-30 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg border border-[#16181D]/[0.1] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#0A0B0D] hover:border-sky-600 dark:hover:border-sky-300 text-[#16181D] dark:text-[#F4F3EF] disabled:opacity-30 transition-colors cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
           </button>

@@ -10,8 +10,7 @@ import {
 import { api } from '../services/api';
 
 /**
- * EmptyStateDropZone (Private Wealth Aesthetic)
- * Clean editorial centerpiece for uploading CSV bank/UPI statements inside the Analytics view.
+ * EmptyStateDropZone (Ice Sky Palette)
  */
 export default function EmptyStateDropZone({
   onOpenUpload,
@@ -76,7 +75,7 @@ export default function EmptyStateDropZone({
   };
 
   return (
-    <div className="relative w-full my-4 flex items-center justify-center">
+    <div className="relative w-full my-2 flex items-center justify-center">
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
@@ -95,8 +94,8 @@ export default function EmptyStateDropZone({
           }}
           className={`w-full rounded-xl p-8 sm:p-12 text-center flex flex-col items-center justify-center space-y-6 border border-dashed transition-all duration-200 cursor-pointer ${
             isDragging
-              ? 'border-[#9E7B3B] dark:border-[#C9A86A] bg-[#9E7B3B]/[0.06] dark:bg-[#C9A86A]/[0.06]'
-              : 'border-[#16181D]/[0.16] dark:border-white/[0.14] hover:border-[#9E7B3B] dark:hover:border-[#C9A86A] bg-[#F8F7F4]/60 dark:bg-[#0A0B0D]/60'
+              ? 'border-sky-600 dark:border-sky-300 bg-sky-600/[0.06] dark:bg-sky-400/[0.06]'
+              : 'border-[#16181D]/[0.16] dark:border-white/[0.14] hover:border-sky-600 dark:hover:border-sky-300 bg-[#F8FAFC]/60 dark:bg-[#0A0B0D]/60'
           }`}
         >
           <input
@@ -108,11 +107,11 @@ export default function EmptyStateDropZone({
             className="hidden"
           />
 
-          <div className="w-16 h-16 rounded-full bg-white dark:bg-[#121418] border border-[#16181D]/[0.1] dark:border-white/[0.1] flex items-center justify-center">
+          <div className="w-16 h-16 rounded-full bg-white dark:bg-[#121418] border border-[#16181D]/[0.1] dark:border-white/10 flex items-center justify-center">
             {isProcessing ? (
-              <Loader2 className="w-7 h-7 text-[#9E7B3B] dark:text-[#C9A86A] animate-spin" strokeWidth={1.5} />
+              <Loader2 className="w-7 h-7 text-sky-600 dark:text-sky-300 animate-spin" strokeWidth={1.5} />
             ) : (
-              <UploadCloud className="w-7 h-7 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+              <UploadCloud className="w-7 h-7 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
             )}
           </div>
 
@@ -124,7 +123,7 @@ export default function EmptyStateDropZone({
               Please Ingest a CSV to view analytics
             </p>
             <p className="text-xs text-[#64676E]/80 dark:text-[#8E929B]/80">
-              Drag and drop bank or UPI statements directly here, or select files from your workstation.
+              Drag and drop bank or UPI statements directly here, or select files from your device.
             </p>
           </div>
 
@@ -137,7 +136,7 @@ export default function EmptyStateDropZone({
                 if (onOpenUpload) onOpenUpload();
                 else fileInputRef.current?.click();
               }}
-              className="px-6 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white dark:text-[#0A0B0D] bg-[#9E7B3B] hover:bg-[#8A6A30] dark:bg-[#C9A86A] dark:hover:bg-[#D6B87E] transition-colors flex items-center gap-2 cursor-pointer"
+              className="px-6 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white dark:text-[#0A0B0D] bg-sky-600 hover:bg-sky-700 dark:bg-sky-400 dark:hover:bg-sky-300 transition-colors flex items-center gap-2 cursor-pointer"
             >
               {isProcessing ? (
                 <>
@@ -167,15 +166,15 @@ export default function EmptyStateDropZone({
           </AnimatePresence>
 
           <div className="pt-4 border-t border-[#16181D]/[0.08] dark:border-white/[0.08] w-full flex flex-wrap items-center justify-center gap-3 text-[11px] text-[#64676E] dark:text-[#8E929B]">
-            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-[#121418] border border-[#16181D]/[0.08] dark:border-white/[0.08]">
-              <FileSpreadsheet className="w-3.5 h-3.5 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-[#121418] border border-[#16181D]/[0.08] dark:border-white/10">
+              <FileSpreadsheet className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
               <span>Standard .CSV</span>
             </span>
-            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-[#121418] border border-[#16181D]/[0.08] dark:border-white/[0.08]">
-              <Layers className="w-3.5 h-3.5 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-[#121418] border border-[#16181D]/[0.08] dark:border-white/10">
+              <Layers className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
               <span>Multi-File Merge</span>
             </span>
-            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-[#121418] border border-[#16181D]/[0.08] dark:border-white/[0.08]">
+            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-[#121418] border border-[#16181D]/[0.08] dark:border-white/10">
               <ShieldCheck className="w-3.5 h-3.5 text-[#2E8B67] dark:text-[#3FA77E]" strokeWidth={1.5} />
               <span>Client-Side Private</span>
             </span>

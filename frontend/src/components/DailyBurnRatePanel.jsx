@@ -21,7 +21,7 @@ const CustomTooltip = React.memo(function CustomTooltip({ active, payload, label
     return (
       <div className="bg-white dark:bg-[#121418] border border-[#16181D]/[0.12] dark:border-white/[0.12] p-3.5 rounded-lg shadow-xl text-xs font-mono tabular-nums">
         <p className="text-[#64676E] dark:text-[#8E929B] font-medium mb-2.5 flex items-center gap-1.5 text-[11px] uppercase tracking-wider">
-          <Calendar className="w-3.5 h-3.5 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+          <Calendar className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
           <span>{label}</span>
         </p>
         <div className="space-y-1.5">
@@ -35,7 +35,7 @@ const CustomTooltip = React.memo(function CustomTooltip({ active, payload, label
           </div>
           <div className="pt-2 border-t border-[#16181D]/[0.08] dark:border-white/[0.08] flex justify-between items-center gap-6 font-semibold">
             <span className="font-sans text-[#16181D] dark:text-[#F4F3EF]">Daily Total:</span>
-            <span className="text-[#9E7B3B] dark:text-[#C9A86A]">₹{total.toFixed(2)}</span>
+            <span className="text-sky-600 dark:text-sky-300">₹{total.toFixed(2)}</span>
           </div>
         </div>
       </div>
@@ -59,13 +59,13 @@ const DailyBurnChart = React.memo(function DailyBurnChart({ chartData }) {
     <ResponsiveContainer width="100%" height="100%" debounce={50}>
       <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -16, bottom: 0 }}>
         <defs>
-          {/* Champagne Gold Gradient for Standard Spend */}
-          <linearGradient id="wealthGoldGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#C9A86A" stopOpacity={0.28} />
-            <stop offset="95%" stopColor="#C9A86A" stopOpacity={0.0} />
+          {/* Soothing Ice Sky Gradient for Standard Spend */}
+          <linearGradient id="iceSkyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="#7DD3FC" stopOpacity={0.3} />
+            <stop offset="95%" stopColor="#7DD3FC" stopOpacity={0.0} />
           </linearGradient>
           {/* Muted Bordeaux Crimson Gradient for Anomaly Drain */}
-          <linearGradient id="wealthCrimsonGrad" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="crimsonDrainGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="5%" stopColor="#B8545B" stopOpacity={0.28} />
             <stop offset="95%" stopColor="#B8545B" stopOpacity={0.0} />
           </linearGradient>
@@ -94,10 +94,10 @@ const DailyBurnChart = React.memo(function DailyBurnChart({ chartData }) {
           type="monotone"
           dataKey="normal_spend"
           name="Standard Capital"
-          stroke="#C9A86A"
+          stroke="#38BDF8"
           strokeWidth={1.75}
           fillOpacity={1}
-          fill="url(#wealthGoldGrad)"
+          fill="url(#iceSkyGrad)"
           stackId="1"
         />
         <Area
@@ -107,7 +107,7 @@ const DailyBurnChart = React.memo(function DailyBurnChart({ chartData }) {
           stroke="#B8545B"
           strokeWidth={1.75}
           fillOpacity={1}
-          fill="url(#wealthCrimsonGrad)"
+          fill="url(#crimsonDrainGrad)"
           stackId="1"
         />
       </AreaChart>
@@ -129,11 +129,11 @@ function DailyBurnRatePanelBase({ data, averageBurn, highestSpendDay }) {
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
-          <span className="text-[10px] font-mono font-medium tracking-[0.16em] text-[#9E7B3B] dark:text-[#C9A86A] uppercase block mb-1">
+          <span className="text-[10px] font-mono font-medium tracking-[0.16em] text-sky-600 dark:text-sky-300 uppercase block mb-1">
             CAPITAL BURN DYNAMICS
           </span>
           <h2 className="font-editorial text-lg font-semibold text-[#16181D] dark:text-[#F4F3EF] tracking-tight flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+            <TrendingUp className="w-4 h-4 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
             Daily Burn Rate Trajectory
           </h2>
           <p className="text-xs text-[#64676E] dark:text-[#8E929B] mt-1">
@@ -142,14 +142,14 @@ function DailyBurnRatePanelBase({ data, averageBurn, highestSpendDay }) {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <div className="px-3 py-1.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/[0.08] text-right">
+          <div className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/10 text-right">
             <span className="text-[9px] uppercase font-mono text-[#64676E] dark:text-[#8E929B] block tracking-wider">MEAN VELOCITY</span>
-            <span className="text-xs font-semibold text-[#9E7B3B] dark:text-[#C9A86A] font-mono tabular-nums">
+            <span className="text-xs font-semibold text-sky-600 dark:text-sky-300 font-mono tabular-nums">
               ₹<CountUp end={Number(averageBurn) || 0} decimals={2} duration={1.3} preserveValue />/DAY
             </span>
           </div>
           {highestSpendDay && (
-            <div className="px-3 py-1.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/[0.08] text-right hidden md:block">
+            <div className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/10 text-right hidden md:block">
               <span className="text-[9px] uppercase font-mono text-[#64676E] dark:text-[#8E929B] block tracking-wider">PEAK SPIKE</span>
               <span className="text-xs font-semibold text-[#16181D] dark:text-[#F4F3EF] font-mono tabular-nums">
                 {highestSpendDay}

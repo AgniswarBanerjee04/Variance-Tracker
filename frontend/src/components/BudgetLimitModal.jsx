@@ -60,7 +60,7 @@ export default function BudgetLimitModal({
         </button>
 
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-lg bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 border border-[#9E7B3B]/25 dark:border-[#C9A86A]/25 flex items-center justify-center text-[#9E7B3B] dark:text-[#C9A86A] shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-sky-600/10 dark:bg-sky-400/10 border border-sky-600/25 dark:border-sky-300/25 flex items-center justify-center text-sky-600 dark:text-sky-300 shrink-0">
             <SlidersHorizontal className="w-4 h-4" strokeWidth={1.5} />
           </div>
           <div>
@@ -91,7 +91,7 @@ export default function BudgetLimitModal({
                   setLimitInput(e.target.value);
                   setError(null);
                 }}
-                className="w-full pl-8 pr-4 py-2.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/[0.1] text-[#16181D] dark:text-[#F4F3EF] font-mono tabular-nums text-sm focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors"
+                className="w-full pl-8 pr-4 py-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/10 text-[#16181D] dark:text-[#F4F3EF] font-mono tabular-nums text-sm focus:outline-none focus:border-sky-600 dark:focus:border-sky-300 transition-colors"
                 placeholder="2000"
                 autoFocus
               />
@@ -111,8 +111,8 @@ export default function BudgetLimitModal({
                   onClick={() => setLimitInput(String(p))}
                   className={`px-2.5 py-1 rounded-md text-xs font-mono tabular-nums border transition-colors cursor-pointer ${
                     Number(limitInput) === p
-                      ? 'border-[#9E7B3B] dark:border-[#C9A86A] bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 text-[#9E7B3B] dark:text-[#C9A86A] font-semibold'
-                      : 'border-[#16181D]/[0.1] dark:border-white/[0.08] text-[#64676E] dark:text-[#8E929B] hover:border-[#16181D]/20 dark:hover:border-white/20'
+                      ? 'border-sky-600 dark:border-sky-300 bg-sky-600/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-300 font-semibold'
+                      : 'border-[#16181D]/[0.1] dark:border-white/10 text-[#64676E] dark:text-[#8E929B] hover:border-sky-600/40 dark:hover:border-sky-400/40'
                   }`}
                 >
                   ₹{p.toLocaleString('en-IN')}
@@ -131,7 +131,7 @@ export default function BudgetLimitModal({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-semibold rounded-lg text-white dark:text-[#0A0B0D] bg-[#9E7B3B] hover:bg-[#8A6A30] dark:bg-[#C9A86A] dark:hover:bg-[#D6B87E] transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2 text-xs font-semibold rounded-lg text-white dark:text-[#0A0B0D] bg-sky-600 hover:bg-sky-700 dark:bg-sky-400 dark:hover:bg-sky-300 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               {savedSuccess ? (
                 <>

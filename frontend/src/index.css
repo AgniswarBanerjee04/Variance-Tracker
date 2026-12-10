@@ -17,7 +17,7 @@ body {
   margin: 0;
   padding: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #F8F7F4;
+  background-color: #F8FAFC;
   color: #16181D;
   overflow-x: hidden;
   min-height: 100vh;
@@ -41,47 +41,47 @@ html.dark body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Understated Private Banking Ambient Vignette */
+/* Calm Ice Sky Ambient Vignette */
 .wealth-ambient-vignette {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   height: 520px;
-  background: radial-gradient(ellipse 75% 45% at 50% -15%, rgba(158, 123, 59, 0.06), transparent 70%);
+  background: radial-gradient(ellipse 75% 45% at 50% -15%, rgba(2, 132, 199, 0.06), transparent 70%);
   pointer-events: none;
   z-index: 0;
   transform: translateZ(0);
 }
 
 html.dark .wealth-ambient-vignette {
-  background: radial-gradient(ellipse 75% 45% at 50% -15%, rgba(201, 168, 106, 0.08), transparent 70%);
+  background: radial-gradient(ellipse 75% 45% at 50% -15%, rgba(125, 211, 252, 0.07), transparent 70%);
 }
 
-/* Bespoke Private Banking Card Surfaces */
+/* Elevated Banking Card Surfaces */
 .wealth-card {
   background: #FFFFFF;
   border: 1px solid rgba(22, 24, 29, 0.08);
-  box-shadow: 0 4px 24px -4px rgba(22, 24, 29, 0.05), 0 1px 2px rgba(22, 24, 29, 0.03);
+  box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
   border-radius: 0.875rem;
   color: #16181D;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
 }
 
 .wealth-card:hover {
-  border-color: rgba(158, 123, 59, 0.28);
-  box-shadow: 0 10px 30px -6px rgba(22, 24, 29, 0.08);
+  border-color: rgba(2, 132, 199, 0.3);
+  box-shadow: 0 10px 30px -6px rgba(15, 23, 42, 0.08);
 }
 
 html.dark .wealth-card {
   background: #121418;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
   color: #F4F3EF;
 }
 
 html.dark .wealth-card:hover {
-  border-color: rgba(201, 168, 106, 0.28);
+  border-color: rgba(125, 211, 252, 0.28);
   box-shadow: 0 16px 38px -8px rgba(0, 0, 0, 0.7);
 }
 
@@ -89,14 +89,14 @@ html.dark .wealth-card:hover {
 .obsidian-card {
   background: #FFFFFF;
   border: 1px solid rgba(22, 24, 29, 0.1);
-  box-shadow: 0 24px 60px -12px rgba(22, 24, 29, 0.16);
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.16);
   border-radius: 1rem;
   color: #16181D;
 }
 
 html.dark .obsidian-card {
   background: #121418;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.8);
   color: #F4F3EF;
 }

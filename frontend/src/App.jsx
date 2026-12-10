@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from './components/Navbar';
 import OverviewHub from './components/OverviewHub';
+import FinancialPulseBar from './components/FinancialPulseBar';
 import ProfileView from './components/ProfileView';
 import MetricCards from './components/MetricCards';
 import DailyBurnRatePanel from './components/DailyBurnRatePanel';
@@ -438,7 +439,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="relative min-h-screen bg-[#F8F7F4] dark:bg-[#0A0B0D] text-[#16181D] dark:text-[#F4F3EF] flex flex-col font-sans transition-colors duration-200">
+      <div className="relative min-h-screen bg-[#F8FAFC] dark:bg-[#0A0B0D] text-[#16181D] dark:text-[#F4F3EF] flex flex-col font-sans transition-colors duration-200">
         <div className="wealth-ambient-vignette" />
 
         {/* Status Toast */}
@@ -484,24 +485,17 @@ export default function App() {
           {activeDashboardTab === 'overview' && (
             <OverviewHub
               currentUser={currentUser}
-              metrics={metrics}
-              cashSummary={cashSummary}
-              combinedStatus={combinedMiscStatus}
-              miscLimit={miscLimit}
-              hasData={hasData}
               onNavigateTab={setActiveDashboardTab}
-              onOpenUpload={() => setIsUploadOpen(true)}
-              onOpenBudgetLimit={() => setIsBudgetModalOpen(true)}
             />
           )}
 
           {activeDashboardTab === 'analytics' && (
             <div className="space-y-8">
-              {/* Analytics Workspace Header & Controls (moved out of Navbar for clean hierarchy) */}
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#16181D]/[0.08] dark:border-white/[0.08]">
+              {/* Analytics Command Center Header & Action Controls */}
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#16181D]/[0.08] dark:border-white/10">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#9E7B3B] dark:text-[#C9A86A] block mb-1.5">
-                    3NF STATEMENT TERMINAL
+                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-sky-600 dark:text-sky-300 block mb-1.5">
+                    3NF STATEMENT COMMAND CENTER
                   </span>
                   <h1 className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#16181D] dark:text-[#F4F3EF]">
                     Bank &amp; UPI Analytics
@@ -512,18 +506,18 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setIsBudgetModalOpen(true)}
-                    className="px-3.5 py-2 rounded-lg text-xs font-mono tabular-nums text-[#16181D] dark:text-[#F4F3EF] bg-white dark:bg-[#121418] border border-[#16181D]/[0.1] dark:border-white/[0.1] hover:border-[#9E7B3B] dark:hover:border-[#C9A86A] transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 rounded-lg text-xs font-mono tabular-nums text-[#16181D] dark:text-[#F4F3EF] bg-white dark:bg-[#121418] border border-[#16181D]/[0.1] dark:border-white/10 hover:border-sky-600 dark:hover:border-sky-300 transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
-                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
-                    <span>Limit: ₹{Number(miscLimit || 2000).toLocaleString('en-IN')}</span>
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
+                    <span>Guardrail: ₹{Number(miscLimit || 2000).toLocaleString('en-IN')}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setIsSandboxOpen(true)}
-                    className="px-3.5 py-2 rounded-lg text-xs font-medium text-[#16181D] dark:text-[#F4F3EF] bg-white dark:bg-[#121418] border border-[#16181D]/[0.1] dark:border-white/[0.1] hover:border-[#9E7B3B] dark:hover:border-[#C9A86A] transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 rounded-lg text-xs font-medium text-[#16181D] dark:text-[#F4F3EF] bg-white dark:bg-[#121418] border border-[#16181D]/[0.1] dark:border-white/10 hover:border-sky-600 dark:hover:border-sky-300 transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Cpu className="w-3.5 h-3.5 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+                    <Cpu className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
                     <span>NLP Sandbox</span>
                   </button>
 
@@ -531,7 +525,7 @@ export default function App() {
                     type="button"
                     onClick={() => loadDashboardData()}
                     disabled={loading}
-                    className="p-2 rounded-lg text-[#64676E] dark:text-[#8E929B] hover:text-[#16181D] dark:hover:text-[#F4F3EF] bg-white dark:bg-[#121418] border border-[#16181D]/[0.1] dark:border-white/[0.1] transition-colors cursor-pointer"
+                    className="p-2 rounded-lg text-[#64676E] dark:text-[#8E929B] hover:text-[#16181D] dark:hover:text-[#F4F3EF] bg-white dark:bg-[#121418] border border-[#16181D]/[0.1] dark:border-white/10 transition-colors cursor-pointer"
                     title="Refresh Ledger"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
@@ -540,13 +534,21 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setIsUploadOpen(true)}
-                    className="px-4 py-2 rounded-lg text-xs font-semibold text-white dark:text-[#0A0B0D] bg-[#9E7B3B] hover:bg-[#8A6A30] dark:bg-[#C9A86A] dark:hover:bg-[#D6B87E] transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 rounded-lg text-xs font-semibold text-white dark:text-[#0A0B0D] bg-sky-600 hover:bg-sky-700 dark:bg-sky-400 dark:hover:bg-sky-300 transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5" strokeWidth={1.5} />
-                    <span>Ingest CSV</span>
+                    <span>Ingest Statement CSV</span>
                   </button>
                 </div>
               </div>
+
+              {/* Consolidated Financial Pulse Telemetry Bar (Monthly Limit, Cash Total, Ledger Total) */}
+              <FinancialPulseBar
+                metrics={metrics}
+                cashSummary={cashSummary}
+                combinedStatus={combinedMiscStatus}
+                miscLimit={miscLimit}
+              />
 
               {!hasData ? (
                 <EmptyStateDropZone

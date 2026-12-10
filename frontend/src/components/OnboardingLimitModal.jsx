@@ -37,7 +37,7 @@ export default function OnboardingLimitModal({ onComplete, initialUser }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#F8F7F4] dark:bg-[#0A0B0D] flex items-center justify-center p-4 transition-colors">
+    <div className="fixed inset-0 z-50 bg-[#F8FAFC] dark:bg-[#0A0B0D] flex items-center justify-center p-4 transition-colors">
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -45,7 +45,7 @@ export default function OnboardingLimitModal({ onComplete, initialUser }) {
         className="w-full max-w-lg p-8 sm:p-10 obsidian-card relative overflow-hidden"
       >
         <div className="mb-6">
-          <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-[0.16em] bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 text-[#9E7B3B] dark:text-[#C9A86A] border border-[#9E7B3B]/30 dark:border-[#C9A86A]/30 mb-3">
+          <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-[0.16em] bg-sky-600/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-300 border border-sky-600/30 dark:border-sky-300/30 mb-3">
             Mandatory Setup &bull; Guardrail Calibration
           </span>
 
@@ -57,8 +57,8 @@ export default function OnboardingLimitModal({ onComplete, initialUser }) {
           </p>
         </div>
 
-        <div className="p-4 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/[0.08] mb-6 space-y-1.5 text-xs">
-          <div className="flex items-center gap-2 text-[#9E7B3B] dark:text-[#C9A86A] font-medium">
+        <div className="p-4 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/10 mb-6 space-y-1.5 text-xs">
+          <div className="flex items-center gap-2 text-sky-600 dark:text-sky-300 font-medium">
             <ShieldAlert className="w-4 h-4 shrink-0" strokeWidth={1.5} />
             <span>Why this guardrail matters</span>
           </div>
@@ -86,7 +86,7 @@ export default function OnboardingLimitModal({ onComplete, initialUser }) {
                   setLimitInput(e.target.value);
                   setError(null);
                 }}
-                className="w-full pl-9 pr-4 py-3 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/[0.1] text-[#16181D] dark:text-[#F4F3EF] font-mono tabular-nums text-base font-semibold focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors"
+                className="w-full pl-9 pr-4 py-3 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/10 text-[#16181D] dark:text-[#F4F3EF] font-mono tabular-nums text-base font-semibold focus:outline-none focus:border-sky-600 dark:focus:border-sky-300 transition-colors"
                 placeholder="2000"
                 autoFocus
               />
@@ -109,8 +109,8 @@ export default function OnboardingLimitModal({ onComplete, initialUser }) {
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border transition-colors cursor-pointer ${
                     Number(limitInput) === p
-                      ? 'border-[#9E7B3B] dark:border-[#C9A86A] bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 text-[#9E7B3B] dark:text-[#C9A86A] font-semibold'
-                      : 'border-[#16181D]/[0.1] dark:border-white/[0.08] text-[#64676E] dark:text-[#8E929B] hover:border-[#16181D]/20 dark:hover:border-white/20'
+                      ? 'border-sky-600 dark:border-sky-300 bg-sky-600/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-300 font-semibold'
+                      : 'border-[#16181D]/[0.1] dark:border-white/10 text-[#64676E] dark:text-[#8E929B] hover:border-sky-600/40 dark:hover:border-sky-400/40'
                   }`}
                 >
                   ₹{p.toLocaleString('en-IN')}
@@ -123,7 +123,7 @@ export default function OnboardingLimitModal({ onComplete, initialUser }) {
             <button
               type="submit"
               disabled={saving}
-              className="w-full py-3 px-5 text-xs font-semibold rounded-lg text-white dark:text-[#0A0B0D] bg-[#9E7B3B] hover:bg-[#8A6A30] dark:bg-[#C9A86A] dark:hover:bg-[#D6B87E] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full py-3 px-5 text-xs font-semibold rounded-lg text-white dark:text-[#0A0B0D] bg-sky-600 hover:bg-sky-700 dark:bg-sky-400 dark:hover:bg-sky-300 transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {saving ? (
                 <>

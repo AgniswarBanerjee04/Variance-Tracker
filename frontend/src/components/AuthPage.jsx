@@ -17,7 +17,7 @@ import {
 import { api } from '../services/api';
 
 /**
- * AuthPage Component (Swiss Private Wealth & Institutional Aesthetic)
+ * AuthPage Component (Calm Ice Sky & Obsidian Aesthetic)
  */
 function AuthPageBase({ onAuthSuccess, onBypass }) {
   const [isLogin, setIsLogin] = useState(true);
@@ -96,10 +96,9 @@ function AuthPageBase({ onAuthSuccess, onBypass }) {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#F8F7F4] dark:bg-[#0A0B0D] text-[#16181D] dark:text-[#F4F3EF] flex flex-col justify-between items-center p-4 sm:p-6 overflow-hidden transition-colors duration-200">
+    <div className="relative min-h-screen bg-[#F8FAFC] dark:bg-[#0A0B0D] text-[#16181D] dark:text-[#F4F3EF] flex flex-col justify-between items-center p-4 sm:p-6 overflow-hidden transition-colors duration-200">
       <div className="wealth-ambient-vignette" />
 
-      {/* Minimalist Top Bar */}
       <motion.header
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -107,7 +106,7 @@ function AuthPageBase({ onAuthSuccess, onBypass }) {
         className="w-full max-w-md pt-2 flex items-center justify-between z-10"
       >
         <div className="flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-[#9E7B3B] dark:bg-[#C9A86A]" />
+          <span className="w-2 h-2 rounded-full bg-sky-600 dark:bg-sky-300" />
           <span className="font-editorial text-lg font-semibold tracking-tight">
             Variance Tracker
           </span>
@@ -117,20 +116,20 @@ function AuthPageBase({ onAuthSuccess, onBypass }) {
           <button
             type="button"
             onClick={toggleAuthTheme}
-            className="p-2 rounded-lg text-[#64676E] dark:text-[#8E929B] hover:text-[#16181D] dark:hover:text-[#F4F3EF] bg-white dark:bg-[#121418] border border-[#16181D]/[0.1] dark:border-white/[0.08] transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-[#64676E] dark:text-[#8E929B] hover:text-[#16181D] dark:hover:text-[#F4F3EF] bg-white dark:bg-[#121418] border border-[#16181D]/[0.1] dark:border-white/10 transition-colors cursor-pointer"
             title="Toggle Theme"
           >
             {authTheme === 'dark' ? (
-              <Sun className="w-3.5 h-3.5 text-[#C9A86A]" strokeWidth={1.5} />
+              <Sun className="w-3.5 h-3.5 text-sky-300" strokeWidth={1.5} />
             ) : (
-              <Moon className="w-3.5 h-3.5 text-[#9E7B3B]" strokeWidth={1.5} />
+              <Moon className="w-3.5 h-3.5 text-sky-600" strokeWidth={1.5} />
             )}
           </button>
 
           {onBypass && (
             <button
               onClick={onBypass}
-              className="text-xs text-[#64676E] dark:text-[#8E929B] hover:text-[#16181D] dark:hover:text-[#F4F3EF] px-3 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-[#16181D]/[0.1] dark:border-white/[0.08] transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="text-xs text-[#64676E] dark:text-[#8E929B] hover:text-[#16181D] dark:hover:text-[#F4F3EF] px-3 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-[#16181D]/[0.1] dark:border-white/10 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <span>Guest Access</span>
               <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -139,7 +138,6 @@ function AuthPageBase({ onAuthSuccess, onBypass }) {
         </div>
       </motion.header>
 
-      {/* Main Centered Authentication Card */}
       <main className="w-full max-w-md my-auto py-8 z-10">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
@@ -147,8 +145,7 @@ function AuthPageBase({ onAuthSuccess, onBypass }) {
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className="wealth-card p-7 sm:p-9"
         >
-          {/* Tab Switcher */}
-          <div className="relative flex p-1 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/[0.08] mb-7">
+          <div className="relative flex p-1 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/10 mb-7">
             <button
               type="button"
               onClick={() => {
@@ -161,14 +158,14 @@ function AuthPageBase({ onAuthSuccess, onBypass }) {
               {isLogin && (
                 <motion.div
                   layoutId="active-auth-tab"
-                  className="absolute inset-0 rounded-md bg-white dark:bg-[#121418] border border-[#9E7B3B]/40 dark:border-[#C9A86A]/40 shadow-sm"
+                  className="absolute inset-0 rounded-md bg-white dark:bg-[#121418] border border-sky-600/40 dark:border-sky-300/40 shadow-sm"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                 />
               )}
               <span
                 className={`relative z-10 ${
                   isLogin
-                    ? 'text-[#16181D] dark:text-[#F4F3EF] font-semibold'
+                    ? 'text-[#16181D] dark:text-sky-300 font-semibold'
                     : 'text-[#64676E] dark:text-[#8E929B]'
                 }`}
               >
@@ -188,14 +185,14 @@ function AuthPageBase({ onAuthSuccess, onBypass }) {
               {!isLogin && (
                 <motion.div
                   layoutId="active-auth-tab"
-                  className="absolute inset-0 rounded-md bg-white dark:bg-[#121418] border border-[#9E7B3B]/40 dark:border-[#C9A86A]/40 shadow-sm"
+                  className="absolute inset-0 rounded-md bg-white dark:bg-[#121418] border border-sky-600/40 dark:border-sky-300/40 shadow-sm"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                 />
               )}
               <span
                 className={`relative z-10 ${
                   !isLogin
-                    ? 'text-[#16181D] dark:text-[#F4F3EF] font-semibold'
+                    ? 'text-[#16181D] dark:text-sky-300 font-semibold'
                     : 'text-[#64676E] dark:text-[#8E929B]'
                 }`}
               >
@@ -255,7 +252,7 @@ function AuthPageBase({ onAuthSuccess, onBypass }) {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Alex Morgan"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/[0.1] text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/60 dark:placeholder-[#8E929B]/60 text-xs focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/10 text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/60 dark:placeholder-[#8E929B]/60 text-xs focus:outline-none focus:border-sky-600 dark:focus:border-sky-300 transition-colors"
                   />
                 </div>
               </div>
@@ -273,7 +270,7 @@ function AuthPageBase({ onAuthSuccess, onBypass }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="client@domain.com"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/[0.1] text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/60 dark:placeholder-[#8E929B]/60 text-xs focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/10 text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/60 dark:placeholder-[#8E929B]/60 text-xs focus:outline-none focus:border-sky-600 dark:focus:border-sky-300 transition-colors"
                 />
               </div>
             </div>
@@ -290,7 +287,7 @@ function AuthPageBase({ onAuthSuccess, onBypass }) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/[0.1] text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/60 dark:placeholder-[#8E929B]/60 text-xs font-mono focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.12] dark:border-white/10 text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/60 dark:placeholder-[#8E929B]/60 text-xs font-mono focus:outline-none focus:border-sky-600 dark:focus:border-sky-300 transition-colors"
                 />
                 <button
                   type="button"
@@ -307,7 +304,7 @@ function AuthPageBase({ onAuthSuccess, onBypass }) {
                 <button
                   type="button"
                   onClick={handleQuickFillDemo}
-                  className="text-[#9E7B3B] dark:text-[#C9A86A] hover:underline text-[11px] font-medium cursor-pointer"
+                  className="text-sky-600 dark:text-sky-300 hover:underline text-[11px] font-medium cursor-pointer"
                 >
                   Fill Demo Credentials
                 </button>
@@ -321,7 +318,7 @@ function AuthPageBase({ onAuthSuccess, onBypass }) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 px-4 rounded-lg font-semibold text-xs sm:text-sm text-white dark:text-[#0A0B0D] bg-[#9E7B3B] hover:bg-[#8A6A30] dark:bg-[#C9A86A] dark:hover:bg-[#D6B87E] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 px-4 rounded-lg font-semibold text-xs sm:text-sm text-white dark:text-[#0A0B0D] bg-sky-600 hover:bg-sky-700 dark:bg-sky-400 dark:hover:bg-sky-300 transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {loading ? (
                   <>

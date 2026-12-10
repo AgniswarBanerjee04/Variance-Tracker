@@ -30,7 +30,7 @@ const CustomBarTooltip = React.memo(function CustomBarTooltip({ active, payload,
             <span className="font-sans text-[#64676E] dark:text-[#8E929B]">Anomaly Drain:</span>
             <span className="font-semibold">₹{anomaly.toFixed(2)}</span>
           </div>
-          <div className="pt-2 border-t border-[#16181D]/[0.08] dark:border-white/[0.08] flex justify-between items-center gap-5 text-[#9E7B3B] dark:text-[#C9A86A] font-semibold">
+          <div className="pt-2 border-t border-[#16181D]/[0.08] dark:border-white/[0.08] flex justify-between items-center gap-5 text-sky-600 dark:text-sky-300 font-semibold">
             <span className="font-sans">Variance Ratio:</span>
             <span>{pct}%</span>
           </div>
@@ -72,7 +72,7 @@ const CategoricalBarChart = React.memo(function CategoricalBarChart({ items }) {
           iconType="circle"
           wrapperStyle={{ fontSize: '11px', fontFamily: 'JetBrains Mono, monospace', paddingBottom: '8px' }}
         />
-        <Bar dataKey="total_spend" name="Category Total" fill="#C9A86A" radius={[3, 3, 0, 0]} />
+        <Bar dataKey="total_spend" name="Category Total" fill="#38BDF8" radius={[3, 3, 0, 0]} />
         <Bar dataKey="anomaly_spend" name="Anomaly Leak" fill="#B8545B" radius={[3, 3, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
@@ -89,8 +89,8 @@ const HeatmapItem = React.memo(function HeatmapItem({ cat }) {
         isHighRisk
           ? 'bg-[#B84A52]/5 border-[#B84A52]/25'
           : isModerateRisk
-          ? 'bg-[#9E7B3B]/5 dark:bg-[#C9A86A]/5 border-[#9E7B3B]/25 dark:border-[#C9A86A]/25'
-          : 'bg-[#F8F7F4] dark:bg-[#0A0B0D] border-[#16181D]/[0.08] dark:border-white/[0.08]'
+          ? 'bg-sky-600/5 dark:bg-sky-400/5 border-sky-600/25 dark:border-sky-400/25'
+          : 'bg-[#F8FAFC] dark:bg-[#0A0B0D] border-[#16181D]/[0.08] dark:border-white/10'
       }`}
     >
       <div className="flex items-center justify-between text-xs mb-2">
@@ -100,7 +100,7 @@ const HeatmapItem = React.memo(function HeatmapItem({ cat }) {
             isHighRisk
               ? 'bg-[#B84A52]/10 text-[#B84A52] dark:text-[#D1666E] border-[#B84A52]/25'
               : isModerateRisk
-              ? 'bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 text-[#9E7B3B] dark:text-[#C9A86A] border-[#9E7B3B]/25 dark:border-[#C9A86A]/25'
+              ? 'bg-sky-600/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-300 border-sky-600/25 dark:border-sky-400/25'
               : 'bg-[#2E8B67]/10 text-[#2E8B67] dark:text-[#3FA77E] border-[#2E8B67]/25'
           }`}
         >
@@ -114,7 +114,7 @@ const HeatmapItem = React.memo(function HeatmapItem({ cat }) {
             isHighRisk
               ? 'bg-[#B84A52] dark:bg-[#D1666E]'
               : isModerateRisk
-              ? 'bg-[#9E7B3B] dark:bg-[#C9A86A]'
+              ? 'bg-sky-600 dark:bg-sky-300'
               : 'bg-[#2E8B67] dark:bg-[#3FA77E]'
           }`}
           style={{ width: `${Math.min(cat.variance_percentage, 100)}%` }}
@@ -147,11 +147,11 @@ function CategoricalVariancePanelBase({ data }) {
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
-          <span className="text-[10px] font-mono font-medium tracking-[0.16em] text-[#9E7B3B] dark:text-[#C9A86A] uppercase block mb-1">
+          <span className="text-[10px] font-mono font-medium tracking-[0.16em] text-sky-600 dark:text-sky-300 uppercase block mb-1">
             CATEGORICAL RISK MATRIX
           </span>
           <h2 className="font-editorial text-lg font-semibold text-[#16181D] dark:text-[#F4F3EF] tracking-tight flex items-center gap-2">
-            <PieChart className="w-4 h-4 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+            <PieChart className="w-4 h-4 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
             Categorical Variance &amp; Distribution
           </h2>
           <p className="text-xs text-[#64676E] dark:text-[#8E929B] mt-1">
@@ -160,9 +160,9 @@ function CategoricalVariancePanelBase({ data }) {
         </div>
 
         {dominantCategory && (
-          <div className="px-3 py-1.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/[0.08] text-right shrink-0">
+          <div className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/10 text-right shrink-0">
             <span className="text-[9px] uppercase font-mono text-[#64676E] dark:text-[#8E929B] block tracking-wider">DOMINANT EXPENSE</span>
-            <span className="text-xs font-semibold text-[#9E7B3B] dark:text-[#C9A86A] font-mono">
+            <span className="text-xs font-semibold text-sky-600 dark:text-sky-300 font-mono">
               {dominantCategory}
             </span>
           </div>

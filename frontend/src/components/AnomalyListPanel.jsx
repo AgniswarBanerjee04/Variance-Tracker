@@ -16,7 +16,7 @@ const AnomalyRow = React.memo(function AnomalyRow({ item, index }) {
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, delay: Math.min(index * 0.02, 0.2) }}
-      className="p-4 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] hover:bg-[#F2EFE9] dark:hover:bg-white/[0.03] transition-colors border border-[#16181D]/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+      className="p-4 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] hover:bg-slate-100 dark:hover:bg-white/[0.03] transition-colors border border-[#16181D]/[0.08] dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
     >
       <div className="flex items-start gap-3 flex-1 min-w-0">
         <div className="p-2 rounded-lg bg-[#B84A52]/10 text-[#B84A52] dark:text-[#D1666E] border border-[#B84A52]/20 shrink-0 mt-0.5 sm:mt-0">
@@ -29,13 +29,13 @@ const AnomalyRow = React.memo(function AnomalyRow({ item, index }) {
                 {merchantStr}
               </span>
             ) : (
-              <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-white dark:bg-[#121418] border border-[#16181D]/[0.08] dark:border-white/[0.08] text-[#64676E] dark:text-[#8E929B] font-mono text-[11px] select-none">
+              <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-white dark:bg-[#121418] border border-[#16181D]/[0.08] dark:border-white/10 text-[#64676E] dark:text-[#8E929B] font-mono text-[11px] select-none">
                 <Lock className="w-2.5 h-2.5" strokeWidth={1.5} />
                 <span>••••••••••</span>
               </div>
             )}
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white dark:bg-[#121418] text-[#64676E] dark:text-[#8E929B] border border-[#16181D]/[0.08] dark:border-white/[0.08] flex items-center gap-1">
-              <Tag className="w-2.5 h-2.5 text-[#9E7B3B] dark:text-[#C9A86A]" strokeWidth={1.5} />
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white dark:bg-[#121418] text-[#64676E] dark:text-[#8E929B] border border-[#16181D]/[0.08] dark:border-white/10 flex items-center gap-1">
+              <Tag className="w-2.5 h-2.5 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
               {catStr}
             </span>
             <span className="text-[10px] text-[#64676E] dark:text-[#8E929B] flex items-center gap-1 font-mono tabular-nums">
@@ -69,8 +69,8 @@ const AnomalyRow = React.memo(function AnomalyRow({ item, index }) {
             onClick={() => setIsRevealed((prev) => !prev)}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-sans font-semibold border transition-colors cursor-pointer ${
               isRevealed
-                ? 'border-[#9E7B3B] dark:border-[#C9A86A] bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 text-[#9E7B3B] dark:text-[#C9A86A]'
-                : 'border-[#16181D]/[0.1] dark:border-white/[0.1] bg-white dark:bg-[#121418] text-[#16181D] dark:text-[#F4F3EF] hover:border-[#9E7B3B] dark:hover:border-[#C9A86A]'
+                ? 'border-sky-600 dark:border-sky-300 bg-sky-600/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-300'
+                : 'border-[#16181D]/[0.1] dark:border-white/10 bg-white dark:bg-[#121418] text-[#16181D] dark:text-[#F4F3EF] hover:border-sky-600 dark:hover:border-sky-300'
             }`}
             title={isRevealed ? 'Hide vendor' : 'View vendor'}
           >
@@ -123,7 +123,7 @@ function AnomalyListPanelBase({ anomaliesData }) {
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
-          <span className="text-[10px] font-mono font-medium tracking-[0.16em] text-[#9E7B3B] dark:text-[#C9A86A] uppercase block mb-1">
+          <span className="text-[10px] font-mono font-medium tracking-[0.16em] text-sky-600 dark:text-sky-300 uppercase block mb-1">
             ANOMALY DETECTION FEED
           </span>
           <div className="flex items-center space-x-2.5 flex-wrap">
@@ -157,7 +157,7 @@ function AnomalyListPanelBase({ anomaliesData }) {
             placeholder="Search merchant, raw description, or reason..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.1] dark:border-white/[0.08] text-xs text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/70 dark:placeholder-[#8E929B]/70 focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors"
+            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.1] dark:border-white/10 text-xs text-[#16181D] dark:text-[#F4F3EF] placeholder-[#64676E]/70 dark:placeholder-[#8E929B]/70 focus:outline-none focus:border-sky-600 dark:focus:border-sky-300 transition-colors"
           />
         </div>
 
@@ -166,7 +166,7 @@ function AnomalyListPanelBase({ anomaliesData }) {
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="py-2 px-3 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.1] dark:border-white/[0.08] text-xs text-[#16181D] dark:text-[#F4F3EF] focus:outline-none focus:border-[#9E7B3B] dark:focus:border-[#C9A86A] transition-colors cursor-pointer"
+            className="py-2 px-3 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.1] dark:border-white/10 text-xs text-[#16181D] dark:text-[#F4F3EF] focus:outline-none focus:border-sky-600 dark:focus:border-sky-300 transition-colors cursor-pointer"
           >
             {categories.map((cat) => (
               <option key={cat} value={cat} className="bg-white dark:bg-[#121418]">

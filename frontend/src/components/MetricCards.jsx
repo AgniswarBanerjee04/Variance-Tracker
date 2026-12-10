@@ -89,8 +89,8 @@ function MetricCardsBase({ metrics }) {
       <MetricCardItem
         title="TOTAL LEDGER SPEND"
         icon={IndianRupee}
-        iconColorClass="text-[#9E7B3B] dark:text-[#C9A86A]"
-        iconBgClass="bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 border border-[#9E7B3B]/20 dark:border-[#C9A86A]/20"
+        iconColorClass="text-sky-600 dark:text-sky-300"
+        iconBgClass="bg-sky-600/10 dark:bg-sky-400/10 border border-sky-600/20 dark:border-sky-400/20"
         value={totalSpend}
         subtitle={
           <>
@@ -126,8 +126,8 @@ function MetricCardsBase({ metrics }) {
       <MetricCardItem
         title="DAILY CAPITAL BURN"
         icon={Flame}
-        iconColorClass="text-[#9E7B3B] dark:text-[#C9A86A]"
-        iconBgClass="bg-[#9E7B3B]/10 dark:bg-[#C9A86A]/10 border border-[#9E7B3B]/20 dark:border-[#C9A86A]/20"
+        iconColorClass="text-sky-600 dark:text-sky-300"
+        iconBgClass="bg-sky-600/10 dark:bg-sky-400/10 border border-sky-600/20 dark:border-sky-400/20"
         value={burnRate}
         suffix={<span className="text-xs text-[#64676E] dark:text-[#8E929B] font-mono ml-0.5">/ DAY</span>}
         subtitle="Mean daily expenditure velocity"

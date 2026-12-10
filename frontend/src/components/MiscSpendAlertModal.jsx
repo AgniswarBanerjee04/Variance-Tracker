@@ -78,13 +78,13 @@ export default function MiscSpendAlertModal({
 
         {showBreakdown && (
           <div className="grid grid-cols-2 gap-3 mb-4 font-mono tabular-nums text-[11px]">
-            <div className="px-3 py-2 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/[0.08] flex items-center justify-between">
+            <div className="px-3 py-2 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/10 flex items-center justify-between">
               <span className="text-[#64676E] dark:text-[#8E929B] font-sans">CSV Online:</span>
               <span className="font-semibold text-[#16181D] dark:text-[#F4F3EF]">₹{Number(csvSpend).toFixed(2)}</span>
             </div>
-            <div className="px-3 py-2 rounded-lg bg-[#F8F7F4] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/[0.08] flex items-center justify-between">
+            <div className="px-3 py-2 rounded-lg bg-[#F8FAFC] dark:bg-[#0A0B0D] border border-[#16181D]/[0.08] dark:border-white/10 flex items-center justify-between">
               <span className="text-[#64676E] dark:text-[#8E929B] font-sans">Cash Notepad:</span>
-              <span className="font-semibold text-[#9E7B3B] dark:text-[#C9A86A]">₹{Number(cashSpend).toFixed(2)}</span>
+              <span className="font-semibold text-sky-600 dark:text-sky-300">₹{Number(cashSpend).toFixed(2)}</span>
             </div>
           </div>
         )}
