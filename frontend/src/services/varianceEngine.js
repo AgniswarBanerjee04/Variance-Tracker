@@ -78,6 +78,11 @@ export function getUserCashKey(user = null) {
   return `variance_cash_${uid}`;
 }
 
+export function getUserWithdrawalsKey(user = null) {
+  const uid = resolveCurrentUserId(user);
+  return `variance_withdrawals_${uid}`;
+}
+
 export const DAYS_OF_WEEK = [
   'Monday',
   'Tuesday',
@@ -87,6 +92,59 @@ export const DAYS_OF_WEEK = [
   'Saturday',
   'Sunday',
 ];
+
+export const CASH_TRANSFER_CATEGORY = {
+  id: 7,
+  name: 'Cash Transfer',
+  description: 'Bank/ATM cash withdrawals credited to Withdrawn Cash Pool (excluded from direct spend)',
+  default_threshold: 0.0,
+  is_essential: true,
+  is_transfer: true,
+};
+
+/**
+ * Identifies bank/ATM cash withdrawal narrations (ATM, CASH WDL, WITHDRAWAL, CWDR, SELF).
+ */
+export function isCashWithdrawalNarration(rawUpiString) {
+  return /(?:^|[^a-z0-9])(atm|cash[\s_-]*wdl|cash[\s_-]*withdrawal|withdrawal|cwdr|self)(?:$|[^a-z0-9])/i.test(
+    String(rawUpiString || '')
+  );
+}
+
+/**
+ * Identifies whether a stored ledger transaction represents a Cash Transfer (not a direct spend).
+ */
+export function isCashTransferTx(tx) {
+  return Boolean(
+    tx?.is_cash_transfer ||
+      tx?.category_id === CASH_TRANSFER_CATEGORY.id ||
+      tx?.category?.name === 'Cash Transfer'
+  );
+}
+
+/**
+ * Retrieves bank/ATM withdrawal entries scoped to `variance_withdrawals_${user.id}`.
+ */
+export function getStoredWithdrawals(user = null) {
+  try {
+    const key = getUserWithdrawalsKey(user);
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveStoredWithdrawals(withdrawals, user = null) {
+  try {
+    const key = getUserWithdrawalsKey(user);
+    localStorage.setItem(key, JSON.stringify(Array.isArray(withdrawals) ? withdrawals : []));
+  } catch (err) {
+    console.warn('[Variance Tracker] Failed to save withdrawals:', err);
+  }
+}
 
 /**
  * Retrieves weekly cash entries scoped to the active user ID (`variance_cash_${user.id}`).
@@ -113,7 +171,8 @@ export function saveStoredCashEntries(entries, user = null) {
 }
 
 /**
- * Computes daily subtotals, daily entry counts, and weekly total cash spend.
+ * Computes daily subtotals, daily entry counts, weekly total cash spend,
+ * and breakdown by funding source (From Withdrawn Pool vs Additional Cash).
  */
 export function getCashSummary(user = null) {
   const entries = getStoredCashEntries(user);
@@ -126,30 +185,124 @@ export function getCashSummary(user = null) {
   }
 
   let totalCashSpend = 0;
+  let fromWithdrawnSpend = 0;
+  let additionalCashSpend = 0;
+
   for (const entry of entries) {
     const amt = Number(entry?.amount) || 0;
     const day = DAYS_OF_WEEK.includes(entry?.day) ? entry.day : 'Monday';
     dailyTotals[day] = roundTwoDecimals(dailyTotals[day] + amt);
     dailyCounts[day] += 1;
     totalCashSpend += amt;
+
+    if (entry?.fundingSource === 'withdrawn') {
+      fromWithdrawnSpend += amt;
+    } else {
+      additionalCashSpend += amt;
+    }
   }
 
   return {
     entries,
     totalCashSpend: roundTwoDecimals(totalCashSpend),
+    fromWithdrawnSpend: roundTwoDecimals(fromWithdrawnSpend),
+    additionalCashSpend: roundTwoDecimals(additionalCashSpend),
     dailyTotals,
     dailyCounts,
   };
 }
 
 /**
+ * Computes the Withdrawn Cash Pool (Wallet) reconciliation summary:
+ * Total Withdrawn (CSV auto-detected + manual), Allocated / Spent from pool, and Remaining Cash-in-Hand.
+ */
+export function getWithdrawalPoolSummary(user = null) {
+  const withdrawals = getStoredWithdrawals(user);
+  const cashSummary = getCashSummary(user);
+
+  let totalWithdrawn = 0;
+  let csvWithdrawnTotal = 0;
+  let manualWithdrawnTotal = 0;
+
+  for (const w of withdrawals) {
+    const amt = Number(w?.amount) || 0;
+    totalWithdrawn += amt;
+    if (w?.source === 'csv') {
+      csvWithdrawnTotal += amt;
+    } else {
+      manualWithdrawnTotal += amt;
+    }
+  }
+
+  totalWithdrawn = roundTwoDecimals(totalWithdrawn);
+  const allocatedSpent = cashSummary.fromWithdrawnSpend;
+  const remainingCashInHand = roundTwoDecimals(Math.max(0, totalWithdrawn - allocatedSpent));
+
+  return {
+    withdrawals: [...withdrawals].sort((a, b) => new Date(b.createdAt || b.date) - new Date(a.createdAt || a.date)),
+    totalWithdrawn,
+    csvWithdrawnTotal: roundTwoDecimals(csvWithdrawnTotal),
+    manualWithdrawnTotal: roundTwoDecimals(manualWithdrawnTotal),
+    allocatedSpent,
+    remainingCashInHand,
+    additionalCashSpent: cashSummary.additionalCashSpend,
+    totalCashSpend: cashSummary.totalCashSpend,
+  };
+}
+
+/**
+ * Logs a manual bank/ATM cash withdrawal into the user-scoped Withdrawn Cash Pool.
+ */
+export function addManualWithdrawal({ amount, label = 'Bank / ATM Withdrawal', date = null }, user = null) {
+  const parsedAmount = roundTwoDecimals(Math.abs(parseFloat(amount)));
+  if (isNaN(parsedAmount) || parsedAmount <= 0) {
+    throw new Error('Please enter a valid positive withdrawal amount in ₹.');
+  }
+
+  const trimmedLabel = String(label || '').trim() || 'Bank / ATM Withdrawal';
+  const validDate = date ? String(date).slice(0, 10) : new Date().toISOString().slice(0, 10);
+
+  const newRecord = {
+    id: `wdl-man-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    source: 'manual',
+    label: trimmedLabel,
+    amount: parsedAmount,
+    date: validDate,
+    createdAt: new Date().toISOString(),
+  };
+
+  const existing = getStoredWithdrawals(user);
+  saveStoredWithdrawals([newRecord, ...existing], user);
+
+  return {
+    withdrawal: newRecord,
+    poolSummary: getWithdrawalPoolSummary(user),
+  };
+}
+
+/**
+ * Deletes a withdrawal record from the Withdrawn Cash Pool.
+ */
+export function deleteWithdrawalEntry(withdrawalId, user = null) {
+  const existing = getStoredWithdrawals(user);
+  const updated = existing.filter((w) => w.id !== withdrawalId);
+  saveStoredWithdrawals(updated, user);
+
+  return {
+    poolSummary: getWithdrawalPoolSummary(user),
+  };
+}
+
+/**
  * Computes combined Online CSV Miscellaneous/Micro-Anomaly Spend + Offline Cash Spend
  * against the user's configured monthly miscellaneous spend limit.
+ * Strictly excludes Cash Transfer (ATM withdrawal) rows to prevent double-counting.
  */
 export function getCombinedMiscStatus(user = null) {
   const txs = getStoredTransactions(user);
   let csvMiscSpend = 0;
   for (const tx of txs) {
+    if (isCashTransferTx(tx)) continue;
     const isMisc = tx.category_id === 6 || tx.category?.name === 'Miscellaneous';
     const isAnomaly = Boolean(tx.variance_flag);
     if (isMisc || isAnomaly) {
@@ -166,6 +319,8 @@ export function getCombinedMiscStatus(user = null) {
   return {
     csvMiscSpend,
     cashSpend,
+    fromWithdrawnSpend: cashSummary.fromWithdrawnSpend,
+    additionalCashSpend: cashSummary.additionalCashSpend,
     combinedMiscSpend,
     limit,
     isExceeded: combinedMiscSpend > limit,
@@ -173,12 +328,17 @@ export function getCombinedMiscStatus(user = null) {
 }
 
 /**
- * Adds a new offline cash entry for the specified day of week and evaluates the combined budget limit.
+ * Adds a new offline cash entry for the specified day of week and funding source
+ * ('withdrawn' | 'additional'), then evaluates the combined budget limit.
  */
-export function addCashEntry({ day, where, amount, note = '' }, user = null) {
+export function addCashEntry(
+  { day, where, amount, note = '', fundingSource = 'additional' },
+  user = null
+) {
   const validDay = DAYS_OF_WEEK.includes(day) ? day : 'Monday';
   const trimmedWhere = String(where || '').trim();
   const parsedAmount = roundTwoDecimals(Math.abs(parseFloat(amount)));
+  const validSource = fundingSource === 'withdrawn' ? 'withdrawn' : 'additional';
 
   if (!trimmedWhere) {
     throw new Error('Please specify where you spent the cash.');
@@ -193,6 +353,7 @@ export function addCashEntry({ day, where, amount, note = '' }, user = null) {
     where: trimmedWhere,
     amount: parsedAmount,
     note: String(note || '').trim(),
+    fundingSource: validSource,
     createdAt: new Date().toISOString(),
   };
 
@@ -203,6 +364,71 @@ export function addCashEntry({ day, where, amount, note = '' }, user = null) {
   return {
     entry: newEntry,
     summary: getCashSummary(user),
+    poolSummary: getWithdrawalPoolSummary(user),
+    limitStatus: getCombinedMiscStatus(user),
+  };
+}
+
+/**
+ * Handles overflow when an expense exceeds the remaining withdrawn cash pool:
+ * deducts up to the remaining withdrawn balance and logs the excess as Additional Cash.
+ */
+export function addSplitCashEntry(
+  { day, where, totalAmount, poolPortion, note = '' },
+  user = null
+) {
+  const validDay = DAYS_OF_WEEK.includes(day) ? day : 'Monday';
+  const trimmedWhere = String(where || '').trim();
+  const total = roundTwoDecimals(Math.abs(parseFloat(totalAmount)));
+  const fromPool = roundTwoDecimals(Math.min(Math.max(0, parseFloat(poolPortion) || 0), total));
+  const additionalPart = roundTwoDecimals(Math.max(0, total - fromPool));
+
+  if (!trimmedWhere) {
+    throw new Error('Please specify where you spent the cash.');
+  }
+  if (isNaN(total) || total <= 0) {
+    throw new Error('Please enter a valid positive amount in ₹.');
+  }
+
+  const now = Date.now();
+  const isoNow = new Date().toISOString();
+  const entriesToAdd = [];
+
+  if (fromPool > 0) {
+    entriesToAdd.push({
+      id: `cash-${now}-pool-${Math.random().toString(36).slice(2, 6)}`,
+      day: validDay,
+      where: trimmedWhere,
+      amount: fromPool,
+      note: String(note || '').trim()
+        ? `${String(note).trim()} (From withdrawn pool)`
+        : 'Deducted remaining withdrawn pool',
+      fundingSource: 'withdrawn',
+      createdAt: isoNow,
+    });
+  }
+
+  if (additionalPart > 0) {
+    entriesToAdd.push({
+      id: `cash-${now}-add-${Math.random().toString(36).slice(2, 6)}`,
+      day: validDay,
+      where: trimmedWhere,
+      amount: additionalPart,
+      note: String(note || '').trim()
+        ? `${String(note).trim()} (Overflow additional cash)`
+        : 'Overflow beyond withdrawn pool',
+      fundingSource: 'additional',
+      createdAt: isoNow,
+    });
+  }
+
+  const existing = getStoredCashEntries(user);
+  saveStoredCashEntries([...entriesToAdd, ...existing], user);
+
+  return {
+    entriesAdded: entriesToAdd,
+    summary: getCashSummary(user),
+    poolSummary: getWithdrawalPoolSummary(user),
     limitStatus: getCombinedMiscStatus(user),
   };
 }
@@ -217,6 +443,7 @@ export function deleteCashEntry(entryId, user = null) {
 
   return {
     summary: getCashSummary(user),
+    poolSummary: getWithdrawalPoolSummary(user),
     limitStatus: getCombinedMiscStatus(user),
   };
 }
@@ -300,10 +527,11 @@ export const DEFAULT_CATEGORIES = [
   {
     id: 6,
     name: 'Miscellaneous',
-    description: 'Unclassified personal transactions and cash withdrawals',
+    description: 'Unclassified discretionary personal transactions',
     default_threshold: 500.0,
     is_essential: false,
   },
+  CASH_TRANSFER_CATEGORY,
 ];
 
 export const NON_ESSENTIAL_CATEGORIES = new Set(['Food/Beverage', 'Retail', 'Subscription']);
@@ -357,9 +585,6 @@ export const KNOWN_MERCHANT_PATTERNS = [
   [/(dmart|avenue\s*supermarts)/i, 'DMart', 'Retail'],
   [/(reliance\s*retail|reliance\s*fresh|smart\s*point)/i, 'Reliance Retail', 'Retail'],
   [/(nykaa|purplle|meesho|ajio)/i, 'Apparel/Cosmetics Retail', 'Retail'],
-
-  // Miscellaneous
-  [/(atm|cash\s*wdl|cash\s*withdrawal)/i, 'ATM Cash Withdrawal', 'Miscellaneous'],
 ];
 
 /**
@@ -393,6 +618,19 @@ export function parseFlexibleDate(dateStr) {
  */
 export function analyzeTransaction(rawUpiString, amount = 100.0, threshold = MICRO_SPEND_THRESHOLD) {
   const cleanedInput = (rawUpiString || '').trim();
+  const effectiveAmount = typeof amount === 'number' && !isNaN(amount) ? amount : 100.0;
+
+  // 0. Auto-detect Bank / ATM Cash Withdrawals -> tag as Cash Transfer (excluded from direct spending)
+  if (isCashWithdrawalNarration(cleanedInput)) {
+    return {
+      clean_merchant: 'ATM / Bank Cash Withdrawal',
+      category: 'Cash Transfer',
+      variance_flag: false,
+      is_cash_transfer: true,
+      reason: `Cash Transfer of Rs. ${effectiveAmount.toFixed(2)}: Credited to Withdrawn Cash Pool and excluded from direct spending.`,
+    };
+  }
+
   let matchedMerchant = null;
   let matchedCategory = 'Retail';
 
@@ -421,7 +659,6 @@ export function analyzeTransaction(rawUpiString, amount = 100.0, threshold = MIC
   }
 
   // 3. Determine variance_flag and academic explanation
-  const effectiveAmount = typeof amount === 'number' && !isNaN(amount) ? amount : 100.0;
   const isMicroSpend = effectiveAmount <= threshold;
   const isNonEssential = NON_ESSENTIAL_CATEGORIES.has(matchedCategory);
   const isAnomaly = isMicroSpend && isNonEssential;
@@ -436,6 +673,7 @@ export function analyzeTransaction(rawUpiString, amount = 100.0, threshold = MIC
     clean_merchant: matchedMerchant,
     category: matchedCategory,
     variance_flag: isAnomaly,
+    is_cash_transfer: false,
     reason,
   };
 }
@@ -585,11 +823,14 @@ export async function parseBatchCSVStatements(filesArray, user = null) {
   let anomalies = 0;
   let totalAnomalySpend = 0.0;
   let totalSpend = 0.0;
+  let cashTransfersCount = 0;
+  let cashTransfersAmount = 0.0;
   const categoryCounts = {};
   const vendorCounts = {};
 
-  // Retrieve existing stored transactions to avoid double-counting on re-upload (scoped to user)
+  // Retrieve existing stored transactions & withdrawals to avoid double-counting on re-upload
   const existingTransactions = getStoredTransactions(user);
+  const existingWithdrawals = getStoredWithdrawals(user);
   const seenKeys = new Set();
 
   // Populate seenKeys from existing stored transactions
@@ -601,6 +842,7 @@ export async function parseBatchCSVStatements(filesArray, user = null) {
   }
 
   const newTransactions = [];
+  const newWithdrawals = [];
 
   // Step 2 & 3: Iterate through all parsed files
   parsedFiles.forEach(({ fileName, rows }, fileIdx) => {
@@ -632,20 +874,22 @@ export async function parseBatchCSVStatements(filesArray, user = null) {
       const parsedDate = parseFlexibleDate(rawDate);
       const refNo = (refKey && row[refKey]) ? String(row[refKey]).trim() : `AUTO-${Date.now()}-${fileIdx}-${rowIdx}`;
 
-      // Normalize via NLP classification
+      // Normalize via NLP classification (intercepts Cash Withdrawals as Cash Transfer)
       const nlp = analyzeTransaction(rawDesc, amount);
       const catName = nlp.category;
       const vendorName = nlp.clean_merchant;
+      const isTransfer = Boolean(nlp.is_cash_transfer);
 
       // Construct candidate transaction
       const candidateTx = {
         id: `tx-${Date.now()}-${fileIdx}-${rowIdx}`,
-        user_id: 'user-profile',
+        user_id: resolveCurrentUserId(user),
         date: parsedDate,
         amount: roundTwoDecimals(amount),
         raw_description: rawDesc,
         clean_merchant: vendorName,
-        variance_flag: nlp.variance_flag,
+        variance_flag: isTransfer ? false : nlp.variance_flag,
+        is_cash_transfer: isTransfer,
         anomaly_reason: nlp.reason,
         reference_no: refNo,
         source_file: fileName,
@@ -678,14 +922,31 @@ export async function parseBatchCSVStatements(filesArray, user = null) {
       candidateTx.category_id = catEntity.id;
       candidateTx.category = catEntity;
 
-      // Aggregate consolidated analytics
-      categoryCounts[catName] = (categoryCounts[catName] || 0) + 1;
-      vendorCounts[vendorName] = (vendorCounts[vendorName] || 0) + 1;
-      totalSpend += amount;
+      if (isTransfer) {
+        // Credit into Withdrawn Cash Pool; EXCLUDE from direct spend & anomalies
+        cashTransfersCount++;
+        cashTransfersAmount += amount;
+        newWithdrawals.push({
+          id: `wdl-csv-${candidateTx.id}`,
+          source: 'csv',
+          label: rawDesc,
+          amount: roundTwoDecimals(amount),
+          date: parsedDate.slice(0, 10),
+          txId: candidateTx.id,
+          reference_no: refNo,
+          source_file: fileName,
+          createdAt: candidateTx.created_at,
+        });
+      } else {
+        // Aggregate consolidated analytics strictly for non-transfer digital spends
+        categoryCounts[catName] = (categoryCounts[catName] || 0) + 1;
+        vendorCounts[vendorName] = (vendorCounts[vendorName] || 0) + 1;
+        totalSpend += amount;
 
-      if (nlp.variance_flag) {
-        anomalies++;
-        totalAnomalySpend += amount;
+        if (candidateTx.variance_flag) {
+          anomalies++;
+          totalAnomalySpend += amount;
+        }
       }
 
       newTransactions.push(candidateTx);
@@ -693,9 +954,13 @@ export async function parseBatchCSVStatements(filesArray, user = null) {
     });
   });
 
-  // Step 5: Merge deduplicated transactions with master dataset
+  // Step 5: Merge deduplicated transactions & newly credited withdrawals
   const mergedDataset = [...newTransactions, ...existingTransactions];
   saveStoredTransactions(mergedDataset, user);
+
+  if (newWithdrawals.length > 0) {
+    saveStoredWithdrawals([...newWithdrawals, ...existingWithdrawals], user);
+  }
 
   // Consolidated top vendors
   const topVendors = Object.entries(vendorCounts)
@@ -703,20 +968,8 @@ export async function parseBatchCSVStatements(filesArray, user = null) {
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
 
-  // Step 6: Calculate combined Online CSV Misc/Anomaly + Offline Cash Spend & check user budget limit
-  const currentMiscLimit = getMiscSpendLimit(user);
-  let csvMiscSpend = 0.0;
-  for (const tx of mergedDataset) {
-    const isMisc = tx.category_id === 6 || tx.category?.name === 'Miscellaneous';
-    const isAnomaly = Boolean(tx.variance_flag);
-    if (isMisc || isAnomaly) {
-      csvMiscSpend += Number(tx.amount || 0);
-    }
-  }
-  csvMiscSpend = roundTwoDecimals(csvMiscSpend);
-  const cashSpendTotal = getCashSummary(user).totalCashSpend;
-  const combinedMiscSpend = roundTwoDecimals(csvMiscSpend + cashSpendTotal);
-  const isMiscLimitExceeded = combinedMiscSpend > currentMiscLimit;
+  // Step 6: Calculate combined Online CSV Misc/Anomaly (excluding Cash Transfers) + Offline Cash Spend
+  const limitStatus = getCombinedMiscStatus(user);
 
   return {
     total_files_processed: filesArray.length,
@@ -726,19 +979,21 @@ export async function parseBatchCSVStatements(filesArray, user = null) {
     duplicates_skipped_count: duplicatesSkipped,
     anomalies_flagged_count: anomalies,
     total_anomaly_spend: roundTwoDecimals(totalAnomalySpend),
+    cash_transfers_credited_count: cashTransfersCount,
+    cash_transfers_credited_amount: roundTwoDecimals(cashTransfersAmount),
     categories_distribution: categoryCounts,
     top_vendors_consolidated: topVendors,
     // DropZone feedback metrics
     total_processed: inserted,
     anomalies_detected: anomalies,
-    normal_spends: inserted - anomalies,
+    normal_spends: inserted - anomalies - cashTransfersCount,
     total_expenditure_parsed: roundTwoDecimals(totalSpend),
-    // Miscellaneous spend limit metrics (Combined Online CSV + Offline Cash)
-    misc_spend_total: combinedMiscSpend,
-    csv_misc_spend_total: csvMiscSpend,
-    cash_spend_total: cashSpendTotal,
-    misc_spend_limit: currentMiscLimit,
-    misc_limit_exceeded: isMiscLimitExceeded,
+    // Miscellaneous spend limit metrics (Combined Online CSV + Offline Cash, zero double-counting)
+    misc_spend_total: limitStatus.combinedMiscSpend,
+    csv_misc_spend_total: limitStatus.csvMiscSpend,
+    cash_spend_total: limitStatus.cashSpend,
+    misc_spend_limit: limitStatus.limit,
+    misc_limit_exceeded: limitStatus.isExceeded,
   };
 }
 
@@ -754,13 +1009,16 @@ export async function parseStatementCSV(fileOrFiles, user = null) {
  * Analytics aggregator functions (Ported from analytics_service.py).
  */
 export function getSummaryMetrics(user = null) {
-  const txs = getStoredTransactions(user);
+  const allTxs = getStoredTransactions(user);
+  const spendTxs = allTxs.filter((t) => !isCashTransferTx(t));
+  const transferCount = allTxs.length - spendTxs.length;
+
   let totalSpend = 0;
   let anomCount = 0;
   let anomSpend = 0;
   const activeDates = new Set();
 
-  for (const t of txs) {
+  for (const t of spendTxs) {
     totalSpend += t.amount;
     const d = (t.date || '').slice(0, 10);
     if (d) activeDates.add(d);
@@ -772,7 +1030,9 @@ export function getSummaryMetrics(user = null) {
 
   const activeDays = Math.max(activeDates.size, 1);
   return {
-    total_transactions: txs.length,
+    total_transactions: spendTxs.length,
+    total_ledger_rows: allTxs.length,
+    cash_transfers_count: transferCount,
     total_expenditure: roundTwoDecimals(totalSpend),
     total_anomalies_flagged: anomCount,
     total_anomaly_drain: roundTwoDecimals(anomSpend),
@@ -782,7 +1042,7 @@ export function getSummaryMetrics(user = null) {
 }
 
 export function getDailyBurnRate(days = 30, user = null) {
-  const txs = getStoredTransactions(user);
+  const txs = getStoredTransactions(user).filter((t) => !isCashTransferTx(t));
   const dayBuckets = {};
 
   for (const t of txs) {
@@ -828,7 +1088,7 @@ export function getDailyBurnRate(days = 30, user = null) {
 }
 
 export function getCategoricalVariance(user = null) {
-  const txs = getStoredTransactions(user);
+  const txs = getStoredTransactions(user).filter((t) => !isCashTransferTx(t));
   const catBuckets = {};
 
   for (const t of txs) {
@@ -872,7 +1132,7 @@ export function getCategoricalVariance(user = null) {
 }
 
 export function getAnomaliesList(limit = 100, user = null) {
-  const txs = getStoredTransactions(user);
+  const txs = getStoredTransactions(user).filter((t) => !isCashTransferTx(t));
   const anomalies = txs
     .filter((t) => t.variance_flag)
     .sort((a, b) => new Date(b.date) - new Date(a.date));

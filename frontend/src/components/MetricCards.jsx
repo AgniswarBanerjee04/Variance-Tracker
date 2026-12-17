@@ -75,6 +75,7 @@ function MetricCardsBase({ metrics }) {
   const anomalyDrain = Number(metrics?.total_anomaly_drain) || 0;
   const anomaliesFlagged = Number(metrics?.total_anomalies_flagged) || 0;
   const totalTxns = Number(metrics?.total_transactions) || 0;
+  const transfersCount = Number(metrics?.cash_transfers_count) || 0;
   const burnRate = Number(metrics?.average_burn_rate) || 0;
   const drainRatio = Number(metrics?.anomaly_drain_ratio) || 0;
 
@@ -85,9 +86,9 @@ function MetricCardsBase({ metrics }) {
       animate="visible"
       className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 transform-gpu"
     >
-      {/* 1. Total Ledger Spend */}
+      {/* 1. Digital / UPI Spend (excludes Cash Transfers) */}
       <MetricCardItem
-        title="TOTAL LEDGER SPEND"
+        title="DIGITAL / UPI SPEND"
         icon={IndianRupee}
         iconColorClass="text-sky-600 dark:text-sky-300"
         iconBgClass="bg-sky-600/10 dark:bg-sky-400/10 border border-sky-600/20 dark:border-sky-400/20"
@@ -95,7 +96,7 @@ function MetricCardsBase({ metrics }) {
         subtitle={
           <>
             <span className="text-[#2E8B67] dark:text-[#3FA77E] font-mono font-medium">
-              100% INGESTED
+              {transfersCount > 0 ? `${transfersCount} ATM EXCLUDED` : '100% INGESTED'}
             </span>
             <span>&bull; Normalized 3NF</span>
           </>

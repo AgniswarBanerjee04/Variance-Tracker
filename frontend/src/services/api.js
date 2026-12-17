@@ -21,7 +21,11 @@ import {
   hasSavedMiscSpendLimit,
   getCashSummary,
   addCashEntry,
+  addSplitCashEntry,
   deleteCashEntry,
+  getWithdrawalPoolSummary,
+  addManualWithdrawal,
+  deleteWithdrawalEntry,
   getCombinedMiscStatus,
   DEFAULT_CATEGORIES,
 } from './varianceEngine';
@@ -100,7 +104,7 @@ export const api = {
     return setMiscSpendLimit(limit, user);
   },
 
-  // Weekly Cash Notepad (Offline Miscellaneous Tracker scoped to `variance_cash_${user.id}`)
+  // Weekly Cash Notepad & Withdrawn Cash Pool (Scoped to user ID)
   getCashSummary(user = null) {
     return getCashSummary(user);
   },
@@ -109,8 +113,24 @@ export const api = {
     return addCashEntry(payload, user);
   },
 
+  addSplitCashEntry(payload, user = null) {
+    return addSplitCashEntry(payload, user);
+  },
+
   deleteCashEntry(entryId, user = null) {
     return deleteCashEntry(entryId, user);
+  },
+
+  getWithdrawalPoolSummary(user = null) {
+    return getWithdrawalPoolSummary(user);
+  },
+
+  addManualWithdrawal(payload, user = null) {
+    return addManualWithdrawal(payload, user);
+  },
+
+  deleteWithdrawalEntry(withdrawalId, user = null) {
+    return deleteWithdrawalEntry(withdrawalId, user);
   },
 
   getCombinedMiscStatus(user = null) {

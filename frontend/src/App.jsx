@@ -93,12 +93,26 @@ export default function App() {
   const [cashSummary, setCashSummary] = useState(() => ({
     entries: [],
     totalCashSpend: 0,
+    fromWithdrawnSpend: 0,
+    additionalCashSpend: 0,
     dailyTotals: {},
     dailyCounts: {},
+  }));
+  const [withdrawalPool, setWithdrawalPool] = useState(() => ({
+    withdrawals: [],
+    totalWithdrawn: 0,
+    csvWithdrawnTotal: 0,
+    manualWithdrawnTotal: 0,
+    allocatedSpent: 0,
+    remainingCashInHand: 0,
+    additionalCashSpent: 0,
+    totalCashSpend: 0,
   }));
   const [combinedMiscStatus, setCombinedMiscStatus] = useState(() => ({
     csvMiscSpend: 0,
     cashSpend: 0,
+    fromWithdrawnSpend: 0,
+    additionalCashSpend: 0,
     combinedMiscSpend: 0,
     limit: 2000,
     isExceeded: false,
@@ -167,12 +181,26 @@ export default function App() {
     setCashSummary({
       entries: [],
       totalCashSpend: 0,
+      fromWithdrawnSpend: 0,
+      additionalCashSpend: 0,
       dailyTotals: {},
       dailyCounts: {},
+    });
+    setWithdrawalPool({
+      withdrawals: [],
+      totalWithdrawn: 0,
+      csvWithdrawnTotal: 0,
+      manualWithdrawnTotal: 0,
+      allocatedSpent: 0,
+      remainingCashInHand: 0,
+      additionalCashSpent: 0,
+      totalCashSpend: 0,
     });
     setCombinedMiscStatus({
       csvMiscSpend: 0,
       cashSpend: 0,
+      fromWithdrawnSpend: 0,
+      additionalCashSpend: 0,
       combinedMiscSpend: 0,
       limit: 2000,
       isExceeded: false,
@@ -183,8 +211,10 @@ export default function App() {
     (targetUser = currentUser) => {
       if (!targetUser?.id && !targetUser?.email) return;
       const summary = api.getCashSummary(targetUser);
+      const pool = api.getWithdrawalPoolSummary(targetUser);
       const status = api.getCombinedMiscStatus(targetUser);
       setCashSummary(summary);
+      setWithdrawalPool(pool);
       setCombinedMiscStatus(status);
     },
     [currentUser]
@@ -296,11 +326,17 @@ export default function App() {
 
       const inserted = summary?.inserted_count ?? summary?.total_processed ?? 0;
       const anomalies = summary?.anomalies_flagged_count ?? summary?.anomalies_detected ?? 0;
+      const credited = summary?.cash_transfers_credited_count ?? 0;
+      const creditedAmt = summary?.cash_transfers_credited_amount ?? 0;
+      const transferNote =
+        credited > 0
+          ? ` ${credited} Cash Transfer(s) (₹${Number(creditedAmt).toFixed(0)}) credited to Cash Pool.`
+          : '';
       setToastMessage({
         title: 'Statement Ledger Synchronized',
-        description: `${inserted} entries normalized (${anomalies} micro-drain anomalies flagged).`,
+        description: `${inserted} entries normalized (${anomalies} micro-drain anomalies flagged).${transferNote}`,
       });
-      setTimeout(() => setToastMessage(null), 5000);
+      setTimeout(() => setToastMessage(null), 5500);
     },
     [loadDashboardData, miscLimit, currentUser, syncCashAndLimitState]
   );
@@ -312,8 +348,9 @@ export default function App() {
   const handleAddCashEntry = useCallback(
     (entryPayload) => {
       try {
-        const { summary, limitStatus } = api.addCashEntry(entryPayload, currentUser);
+        const { summary, poolSummary, limitStatus } = api.addCashEntry(entryPayload, currentUser);
         setCashSummary(summary);
+        setWithdrawalPool(poolSummary);
         setCombinedMiscStatus(limitStatus);
 
         if (limitStatus?.isExceeded) {
@@ -332,14 +369,66 @@ export default function App() {
     [currentUser]
   );
 
+  const handleAddSplitCashEntry = useCallback(
+    (splitPayload) => {
+      try {
+        const { summary, poolSummary, limitStatus } = api.addSplitCashEntry(
+          splitPayload,
+          currentUser
+        );
+        setCashSummary(summary);
+        setWithdrawalPool(poolSummary);
+        setCombinedMiscStatus(limitStatus);
+
+        if (limitStatus?.isExceeded) {
+          setMiscAlertData({
+            isOpen: true,
+            limit: limitStatus.limit,
+            totalSpend: limitStatus.combinedMiscSpend,
+            csvSpend: limitStatus.csvMiscSpend,
+            cashSpend: limitStatus.cashSpend,
+          });
+        }
+      } catch (err) {
+        console.error('Failed to split cash entry:', err);
+      }
+    },
+    [currentUser]
+  );
+
   const handleDeleteCashEntry = useCallback(
     (entryId) => {
       try {
-        const { summary, limitStatus } = api.deleteCashEntry(entryId, currentUser);
+        const { summary, poolSummary, limitStatus } = api.deleteCashEntry(entryId, currentUser);
         setCashSummary(summary);
+        setWithdrawalPool(poolSummary);
         setCombinedMiscStatus(limitStatus);
       } catch (err) {
         console.error('Failed to delete cash entry:', err);
+      }
+    },
+    [currentUser]
+  );
+
+  const handleAddManualWithdrawal = useCallback(
+    (wdlPayload) => {
+      try {
+        const { poolSummary } = api.addManualWithdrawal(wdlPayload, currentUser);
+        setWithdrawalPool(poolSummary);
+      } catch (err) {
+        console.error('Failed to add manual withdrawal:', err);
+      }
+    },
+    [currentUser]
+  );
+
+  const handleDeleteWithdrawal = useCallback(
+    (withdrawalId) => {
+      try {
+        const { poolSummary } = api.deleteWithdrawalEntry(withdrawalId, currentUser);
+        setWithdrawalPool(poolSummary);
+      } catch (err) {
+        console.error('Failed to delete withdrawal:', err);
       }
     },
     [currentUser]
@@ -542,10 +631,11 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Consolidated Financial Pulse Telemetry Bar (Monthly Limit, Cash Total, Ledger Total) */}
+              {/* Consolidated Financial Pulse Telemetry Bar (Monthly Limit, Digital Spends, Cash Spends, Cash-in-Hand) */}
               <FinancialPulseBar
                 metrics={metrics}
                 cashSummary={cashSummary}
+                withdrawalPool={withdrawalPool}
                 combinedStatus={combinedMiscStatus}
                 miscLimit={miscLimit}
               />
@@ -597,9 +687,13 @@ export default function App() {
           {activeDashboardTab === 'cash' && (
             <CashNotepad
               cashSummary={cashSummary}
+              withdrawalPool={withdrawalPool}
               combinedStatus={combinedMiscStatus}
               onAddEntry={handleAddCashEntry}
+              onAddSplitEntry={handleAddSplitCashEntry}
               onDeleteEntry={handleDeleteCashEntry}
+              onAddManualWithdrawal={handleAddManualWithdrawal}
+              onDeleteWithdrawal={handleDeleteWithdrawal}
             />
           )}
 

@@ -1,21 +1,34 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Landmark } from 'lucide-react';
 
 /**
  * Consolidated Financial Pulse Summary Bar inside the Analytics Command Center.
- * Displays Monthly Limit Progress (CSV Misc + Cash), Cash Notepad Total, and Ingested Ledger Total.
+ * Clearly separates:
+ *  1. Monthly Limit Progress (Digital Misc/Anomalies + Cash Spends, excluding ATM transfers)
+ *  2. Digital / UPI Spends (excluding ATM withdrawals)
+ *  3. Cash Spends (From Withdrawn Pool + Additional Cash)
+ *  4. Unspent Cash-in-Hand (Informational balance, NOT counted as spent)
  */
 export default function FinancialPulseBar({
   metrics,
   cashSummary,
+  withdrawalPool,
   combinedStatus,
   miscLimit,
 }) {
-  const totalLedgerSpend = Number(metrics?.total_expenditure || 0);
-  const totalTxns = Number(metrics?.total_transactions || 0);
-  const weeklyCashTotal = Number(cashSummary?.totalCashSpend || 0);
-  const combinedMisc = Number(combinedStatus?.combinedMiscSpend || weeklyCashTotal);
+  const digitalSpend = Number(metrics?.total_expenditure || 0);
+  const spendTxns = Number(metrics?.total_transactions || 0);
+  const transferCount = Number(metrics?.cash_transfers_count || 0);
+
+  const fromWithdrawnSpend = Number(cashSummary?.fromWithdrawnSpend || 0);
+  const additionalCashSpend = Number(cashSummary?.additionalCashSpend || 0);
+  const totalCashSpend = Number(cashSummary?.totalCashSpend || 0);
+
+  const remainingCashInHand = Number(withdrawalPool?.remainingCashInHand || 0);
+  const totalWithdrawn = Number(withdrawalPool?.totalWithdrawn || 0);
+
+  const combinedMisc = Number(combinedStatus?.combinedMiscSpend || totalCashSpend);
   const effectiveLimit = Number(miscLimit || combinedStatus?.limit || 2000);
   const isExceeded = combinedMisc > effectiveLimit;
   const limitPct = effectiveLimit > 0 ? Math.min((combinedMisc / effectiveLimit) * 100, 100) : 0;
@@ -24,7 +37,7 @@ export default function FinancialPulseBar({
     <div className="wealth-card p-6 sm:p-7">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
         <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-sky-600 dark:text-sky-300 font-semibold">
-          Financial Pulse &bull; Consolidated Telemetry
+          Financial Pulse &bull; Zero Double-Counted Telemetry
         </span>
         <div className="flex items-center gap-1.5 text-xs font-medium">
           {isExceeded ? (
@@ -41,20 +54,20 @@ export default function FinancialPulseBar({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x divide-[#16181D]/[0.08] dark:divide-white/[0.08]">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x divide-[#16181D]/[0.08] dark:divide-white/[0.08]">
         {/* 1. Monthly Limit Progress */}
-        <div className="md:pr-7 space-y-2.5">
+        <div className="lg:pr-6 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-[#64676E] dark:text-[#8E929B]">
-              Monthly Limit Progress
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#64676E] dark:text-[#8E929B]">
+              Monthly Guardrail
             </span>
-            <span className="text-[11px] font-mono tabular-nums text-[#64676E] dark:text-[#8E929B]">
+            <span className="text-[10px] font-mono tabular-nums text-[#64676E] dark:text-[#8E929B]">
               {limitPct.toFixed(1)}%
             </span>
           </div>
-          <div className="flex items-baseline gap-2 font-mono tabular-nums">
+          <div className="flex items-baseline gap-1.5 font-mono tabular-nums">
             <span
-              className={`text-2xl font-semibold tracking-tight ${
+              className={`text-xl font-semibold tracking-tight ${
                 isExceeded
                   ? 'text-[#B84A52] dark:text-[#D1666E]'
                   : 'text-[#16181D] dark:text-[#F4F3EF]'
@@ -62,7 +75,7 @@ export default function FinancialPulseBar({
             >
               ₹{combinedMisc.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-            <span className="text-xs text-[#64676E] dark:text-[#8E929B]">
+            <span className="text-[11px] text-[#64676E] dark:text-[#8E929B]">
               / ₹{effectiveLimit.toLocaleString('en-IN')}
             </span>
           </div>
@@ -82,29 +95,47 @@ export default function FinancialPulseBar({
           </div>
         </div>
 
-        {/* 2. Cash Notepad Total */}
-        <div className="md:px-7 space-y-2">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-[#64676E] dark:text-[#8E929B] block">
-            Cash Notepad Total
+        {/* 2. Digital / UPI Spends (excluding ATM withdrawals) */}
+        <div className="lg:px-6 space-y-1.5">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#64676E] dark:text-[#8E929B] block">
+            Digital / UPI Spends
           </span>
-          <div className="text-2xl font-semibold tracking-tight font-mono tabular-nums text-sky-600 dark:text-sky-300">
-            ₹{weeklyCashTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          <div className="text-xl font-semibold tracking-tight font-mono tabular-nums text-[#16181D] dark:text-[#F4F3EF]">
+            ₹{digitalSpend.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
-          <p className="text-xs text-[#64676E] dark:text-[#8E929B]">
-            {(cashSummary?.entries || []).length} weekly offline entries (Mon&ndash;Sun)
+          <p className="text-[11px] text-[#64676E] dark:text-[#8E929B]">
+            {spendTxns} direct spends{transferCount > 0 ? ` (${transferCount} ATM excluded)` : ''}
           </p>
         </div>
 
-        {/* 3. Ingested Ledger Total */}
-        <div className="md:pl-7 space-y-2">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-[#64676E] dark:text-[#8E929B] block">
-            Ingested Ledger Total
+        {/* 3. Cash Spends (From Withdrawn Pool + Additional Cash) */}
+        <div className="lg:px-6 space-y-1.5">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#64676E] dark:text-[#8E929B] block">
+            Cash Spends
           </span>
-          <div className="text-2xl font-semibold tracking-tight font-mono tabular-nums text-[#16181D] dark:text-[#F4F3EF]">
-            ₹{totalLedgerSpend.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          <div className="text-xl font-semibold tracking-tight font-mono tabular-nums text-sky-600 dark:text-sky-300">
+            ₹{totalCashSpend.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
-          <p className="text-xs text-[#64676E] dark:text-[#8E929B]">
-            {totalTxns} normalized 3NF bank &amp; UPI records
+          <p className="text-[11px] font-mono tabular-nums text-[#64676E] dark:text-[#8E929B]">
+            Pool: ₹{fromWithdrawnSpend.toFixed(0)} + Add: ₹{additionalCashSpend.toFixed(0)}
+          </p>
+        </div>
+
+        {/* 4. Unspent Cash-in-Hand (Informational Balance) */}
+        <div className="lg:pl-6 space-y-1.5">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#64676E] dark:text-[#8E929B]">
+              Unspent Cash-in-Hand
+            </span>
+            <Landmark className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" strokeWidth={1.5} />
+          </div>
+          <div className="text-xl font-semibold tracking-tight font-mono tabular-nums text-[#2E8B67] dark:text-[#3FA77E]">
+            ₹{remainingCashInHand.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </div>
+          <p className="text-[11px] text-[#64676E] dark:text-[#8E929B]">
+            {totalWithdrawn > 0
+              ? `Of ₹${totalWithdrawn.toFixed(0)} withdrawn · not counted as spent`
+              : 'Informational pool balance'}
           </p>
         </div>
       </div>

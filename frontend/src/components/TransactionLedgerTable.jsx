@@ -24,6 +24,9 @@ const LedgerRow = React.memo(function LedgerRow({ item, globalPrivacy }) {
   const catName = item?.category?.name || item?.category_name || 'General';
   const amountNum = Number(item?.amount || 0);
   const isFlagged = Boolean(item?.variance_flag);
+  const isTransfer = Boolean(
+    item?.is_cash_transfer || item?.category_id === 7 || catName === 'Cash Transfer'
+  );
 
   return (
     <>
@@ -75,7 +78,15 @@ const LedgerRow = React.memo(function LedgerRow({ item, globalPrivacy }) {
 
         <td className="py-3.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">
           <div className="inline-flex items-center justify-end gap-2.5">
-            <span className={isFlagged ? 'text-[#B84A52] dark:text-[#D1666E] font-semibold' : 'text-[#2E8B67] dark:text-[#3FA77E] font-medium'}>
+            <span
+              className={
+                isTransfer
+                  ? 'text-sky-600 dark:text-sky-300 font-medium'
+                  : isFlagged
+                  ? 'text-[#B84A52] dark:text-[#D1666E] font-semibold'
+                  : 'text-[#2E8B67] dark:text-[#3FA77E] font-medium'
+              }
+            >
               ₹{amountNum.toFixed(2)}
             </span>
             <button
@@ -104,7 +115,11 @@ const LedgerRow = React.memo(function LedgerRow({ item, globalPrivacy }) {
         </td>
 
         <td className="py-3.5 px-4 text-center whitespace-nowrap font-sans">
-          {isFlagged ? (
+          {isTransfer ? (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-sky-600/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-300 border border-sky-600/25 dark:border-sky-300/25">
+              <span>Cash Transfer</span>
+            </span>
+          ) : isFlagged ? (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#B84A52]/10 text-[#B84A52] dark:text-[#D1666E] border border-[#B84A52]/25">
               <AlertTriangle className="w-3 h-3" strokeWidth={1.5} />
               Micro-Drain
